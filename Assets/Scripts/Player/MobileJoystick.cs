@@ -10,7 +10,7 @@ public sealed class MobileJoystick : MonoBehaviour, IPointerDownHandler, IPointe
     public float Horizontal { get; private set; }
 
     RectTransform rectTransform;
-    bool pressed;
+    int? activePointer;
 
     void Awake()
     {
@@ -28,25 +28,28 @@ public sealed class MobileJoystick : MonoBehaviour, IPointerDownHandler, IPointe
     void OnDisable()
     {
         if (Current == this) Current = null;
-        pressed = false;
+        activePointer = null;
         Horizontal = 0f;
         ResetKnob();
     }
 
     public void OnPointerDown(PointerEventData eventData)
     {
-        pressed = true;
+        if (activePointer.HasValue || eventData.button != PointerEventData.InputButton.Left) return;
+        activePointer = eventData.pointerId;
+        eventData.useDragThreshold = false;
         UpdateStick(eventData);
     }
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (pressed) UpdateStick(eventData);
+        if (activePointer == eventData.pointerId) UpdateStick(eventData);
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
-        pressed = false;
+        if (activePointer != eventData.pointerId) return;
+        activePointer = null;
         Horizontal = 0f;
         ResetKnob();
     }
@@ -55,7 +58,9 @@ public sealed class MobileJoystick : MonoBehaviour, IPointerDownHandler, IPointe
     {
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rectTransform, eventData.position, eventData.pressEventCamera, out var localPoint)) return;
         Vector2 offset = Vector2.ClampMagnitude(localPoint - rectTransform.rect.center, maxDragDistance);
-        Horizontal = Mathf.Clamp(offset.x / Mathf.Max(1f, maxDragDistance), -1f, 1f);
+        float axis = Mathf.Clamp((localPoint.x - rectTransform.rect.center.x) / maxDragDistance, -1f, 1f);
+        const float deadZone = 0.12f;
+        Horizontal = Mathf.Sign(axis) * Mathf.InverseLerp(deadZone, 1f, Mathf.Abs(axis));
         if (knob != null) knob.anchoredPosition = offset;
     }
 

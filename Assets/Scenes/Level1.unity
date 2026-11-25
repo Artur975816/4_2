@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 8223103}
   - component: {fileID: 8223105}
   - component: {fileID: 8223104}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 04"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -421,7 +421,7 @@ GameObject:
   - component: {fileID: 73306624}
   - component: {fileID: 73306627}
   - component: {fileID: 73306626}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 18"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -600,7 +600,7 @@ GameObject:
   m_Component:
   - component: {fileID: 84856996}
   - component: {fileID: 84856997}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (10)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -692,7 +692,7 @@ GameObject:
   - component: {fileID: 93594840}
   - component: {fileID: 93594842}
   - component: {fileID: 93594841}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 15 (1)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -982,7 +982,7 @@ GameObject:
   m_Component:
   - component: {fileID: 124444111}
   - component: {fileID: 124444112}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (20)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1073,7 +1073,7 @@ GameObject:
   m_Component:
   - component: {fileID: 130465891}
   - component: {fileID: 130465892}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (16)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1298,7 +1298,7 @@ GameObject:
   - component: {fileID: 201628145}
   - component: {fileID: 201628147}
   - component: {fileID: 201628146}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 11"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1648,7 +1648,7 @@ GameObject:
   - component: {fileID: 275829148}
   - component: {fileID: 275829150}
   - component: {fileID: 275829149}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 08"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1930,7 +1930,7 @@ GameObject:
   - component: {fileID: 329838399}
   - component: {fileID: 329838401}
   - component: {fileID: 329838400}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 06"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2067,7 +2067,7 @@ GameObject:
   m_Component:
   - component: {fileID: 351052646}
   - component: {fileID: 351052647}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (17)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2159,7 +2159,7 @@ GameObject:
   - component: {fileID: 361819980}
   - component: {fileID: 361819982}
   - component: {fileID: 361819981}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 01"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2433,7 +2433,7 @@ GameObject:
   m_Component:
   - component: {fileID: 414787306}
   - component: {fileID: 414787307}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (6)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2692,7 +2692,7 @@ GameObject:
   m_Component:
   - component: {fileID: 458041594}
   - component: {fileID: 458041595}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (15)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2974,7 +2974,7 @@ GameObject:
   - component: {fileID: 472760735}
   - component: {fileID: 472760737}
   - component: {fileID: 472760736}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 10"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3188,7 +3188,7 @@ GameObject:
   m_Component:
   - component: {fileID: 490156199}
   - component: {fileID: 490156200}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (11)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3279,7 +3279,7 @@ GameObject:
   m_Component:
   - component: {fileID: 519187985}
   - component: {fileID: 519187986}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (14)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3370,7 +3370,7 @@ GameObject:
   m_Component:
   - component: {fileID: 535988526}
   - component: {fileID: 535988527}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (24)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3775,7 +3775,7 @@ GameObject:
   m_Component:
   - component: {fileID: 568969488}
   - component: {fileID: 568969489}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (12)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3866,7 +3866,7 @@ GameObject:
   m_Component:
   - component: {fileID: 585864849}
   - component: {fileID: 585864850}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (27)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4097,7 +4097,7 @@ GameObject:
   - component: {fileID: 636672543}
   - component: {fileID: 636672546}
   - component: {fileID: 636672545}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 12"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4414,7 +4414,7 @@ GameObject:
   - component: {fileID: 665188664}
   - component: {fileID: 665188666}
   - component: {fileID: 665188665}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 17"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4884,7 +4884,7 @@ GameObject:
   m_Component:
   - component: {fileID: 737555384}
   - component: {fileID: 737555385}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (28)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5311,7 +5311,7 @@ GameObject:
   m_Component:
   - component: {fileID: 887109626}
   - component: {fileID: 887109627}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (1)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5403,7 +5403,7 @@ GameObject:
   - component: {fileID: 938068840}
   - component: {fileID: 938068842}
   - component: {fileID: 938068841}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 15"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5540,7 +5540,7 @@ GameObject:
   m_Component:
   - component: {fileID: 951164976}
   - component: {fileID: 951164977}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (29)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6590,7 +6590,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1073648532}
   - component: {fileID: 1073648533}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (25)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6681,7 +6681,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1079164005}
   - component: {fileID: 1079164006}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (3)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6772,7 +6772,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1099470509}
   - component: {fileID: 1099470510}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (22)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7086,7 +7086,7 @@ GameObject:
   - component: {fileID: 1152919160}
   - component: {fileID: 1152919162}
   - component: {fileID: 1152919161}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (26)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7505,7 +7505,7 @@ GameObject:
   - component: {fileID: 1204314885}
   - component: {fileID: 1204314884}
   - component: {fileID: 1204314883}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 16"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7829,7 +7829,7 @@ GameObject:
   - component: {fileID: 1245714114}
   - component: {fileID: 1245714116}
   - component: {fileID: 1245714115}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 09"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8247,7 +8247,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1319610779}
   - component: {fileID: 1319610780}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (5)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8652,7 +8652,7 @@ GameObject:
   - component: {fileID: 1342768927}
   - component: {fileID: 1342768929}
   - component: {fileID: 1342768928}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 14"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9161,7 +9161,7 @@ GameObject:
   - component: {fileID: 1425581905}
   - component: {fileID: 1425581907}
   - component: {fileID: 1425581906}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 03"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9661,7 +9661,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1466302415}
   - component: {fileID: 1466302416}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (18)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9752,7 +9752,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1483262078}
   - component: {fileID: 1483262079}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (23)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9846,7 +9846,7 @@ GameObject:
   - component: {fileID: 1494486215}
   - component: {fileID: 1494486214}
   - component: {fileID: 1494486213}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 07"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10025,7 +10025,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1517306904}
   - component: {fileID: 1517306905}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (2)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10117,7 +10117,7 @@ GameObject:
   - component: {fileID: 1525602643}
   - component: {fileID: 1525602645}
   - component: {fileID: 1525602644}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10257,7 +10257,7 @@ GameObject:
   - component: {fileID: 1527751326}
   - component: {fileID: 1527751329}
   - component: {fileID: 1527751328}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "\u0424\u0438\u043D\u0438\u0448\u043D\u0430\u044F \u043F\u043B\u043E\u0449\u0430\u0434\u043A\u0430"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10439,7 +10439,7 @@ GameObject:
   - component: {fileID: 1546338035}
   - component: {fileID: 1546338038}
   - component: {fileID: 1546338037}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 02"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10621,7 +10621,7 @@ GameObject:
   - component: {fileID: 1547276304}
   - component: {fileID: 1547276307}
   - component: {fileID: 1547276306}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 13"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11165,7 +11165,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1592241382}
   - component: {fileID: 1592241383}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (8)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11256,7 +11256,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1598973793}
   - component: {fileID: 1598973794}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (21)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11347,7 +11347,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1606980789}
   - component: {fileID: 1606980790}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (7)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -11715,6 +11715,8 @@ GameObject:
   - component: {fileID: 1719019654}
   - component: {fileID: 971001000}
   - component: {fileID: 1719019655}
+  - component: {fileID: 971001100}
+  - component: {fileID: 971001101}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -11722,6 +11724,37 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &971001100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1719019647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3c4fc2a6b527b3d41a9ea0dc3e7d2a42, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Shooter1
+  fireCooldown: 0.28
+  projectileSpeed: 14
+  damage: 1
+  muzzle: {fileID: 0}
+--- !u!114 &971001101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1719019647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 429611628404f2345b89d5ada9e20d76, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Assignment6.Health
+  maxHP: 3
+  invulnerabilityDuration: 2
+  blinkInterval: 0.2
 --- !u!114 &1719019648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11859,7 +11892,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 5
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 368746673022191736, guid: 4824ac4238dde824fa7160052653ce68, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4824ac4238dde824fa7160052653ce68, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -11931,7 +11964,7 @@ AudioSource:
   m_GameObject: {fileID: 1719019647}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300005, guid: a6124b7f342141c390bb000000000063, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
@@ -12168,7 +12201,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1725622349}
   - component: {fileID: 1725622350}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (4)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13011,7 +13044,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1835712302}
   - component: {fileID: 1835712303}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (9)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13102,7 +13135,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1837789387}
   - component: {fileID: 1837789388}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (19)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13299,7 +13332,7 @@ GameObject:
   - component: {fileID: 1864165607}
   - component: {fileID: 1864165609}
   - component: {fileID: 1864165608}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 05"
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13436,7 +13469,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1875816921}
   - component: {fileID: 1875816922}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: "Level1 \u2022 \u043F\u0430\u0440\u043A\u0443\u0440 19 (13)"
   m_TagString: Untagged
   m_Icon: {fileID: 0}

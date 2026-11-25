@@ -16,6 +16,9 @@ namespace Assignment6
         public AudioClip explosionClip;
         public AudioClip winClip;
         public AudioClip jumpClip;
+        AudioClip warningClip;
+        AudioClip deathClip;
+        AudioClip loseClip;
 
         private void Awake()
         {
@@ -42,21 +45,31 @@ namespace Assignment6
             if (explosionClip == null) explosionClip = Resources.Load<AudioClip>("Audio/SFX_Explosion");
             if (winClip == null) winClip = Resources.Load<AudioClip>("Audio/SFX_Victory");
             if (jumpClip == null) jumpClip = Resources.Load<AudioClip>("Audio/SFX_Jump");
+            warningClip = Resources.Load<AudioClip>("Audio/SFX_WindUp");
+            deathClip = Resources.Load<AudioClip>("Audio/SFX_Death");
+            loseClip = Resources.Load<AudioClip>("Audio/SFX_Lose");
         }
 
-        private void Play(AudioClip clip)
+        private void Play(AudioClip clip, float pitchMin = .96f, float pitchMax = 1.04f)
         {
             if (clip == null) return;
-            if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip);
-            else if (audioSource != null) audioSource.PlayOneShot(clip);
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySfx(clip, pitchMin, pitchMax);
+            else if (audioSource != null)
+            {
+                audioSource.pitch = Random.Range(pitchMin, pitchMax);
+                audioSource.PlayOneShot(clip);
+            }
         }
 
-        public static void PlayShot() { if (Instance != null) Instance.Play(Instance.shotClip); }
-        public static void PlayHurt() { if (Instance != null) Instance.Play(Instance.hurtClip); }
-        public static void PlayHeal() { if (Instance != null) Instance.Play(Instance.pickupClip); }
+        public static void PlayShot() { if (Instance != null) Instance.Play(Instance.shotClip, .92f, 1.08f); }
+        public static void PlayHurt() { if (Instance != null) Instance.Play(Instance.hurtClip, .98f, 1.02f); }
+        public static void PlayHeal() { if (Instance != null) Instance.Play(Instance.pickupClip, .95f, 1.08f); }
         public static void PlayPickup() => PlayHeal();
-        public static void PlayExplosion() { if (Instance != null) Instance.Play(Instance.explosionClip); }
+        public static void PlayExplosion() { if (Instance != null) Instance.Play(Instance.explosionClip, .94f, 1.06f); }
         public static void PlayWin() { if (Instance != null) Instance.Play(Instance.winClip); }
         public static void PlayJump() { if (Instance != null) Instance.Play(Instance.jumpClip); }
+        public static void PlayEnemyWarning() { if (Instance != null) Instance.Play(Instance.warningClip, .97f, 1.04f); }
+        public static void PlayDeath() { if (Instance != null) Instance.Play(Instance.deathClip, 1f, 1f); }
+        public static void PlayLose() { if (Instance != null) Instance.Play(Instance.loseClip, 1f, 1f); }
     }
 }

@@ -9,6 +9,11 @@ public sealed class BossController : MonoBehaviour
     [Min(1f)] public float projectileSpeed = 5f;
     [Min(0.1f)] public float jumpHeight = 2.5f;
     [Min(.5f)] public float jumpInterval = 4.5f;
+    [Min(.1f)] public float shotWindUp = .28f;
+    [Header("Phase two")]
+    [Range(.35f, .9f)] public float phaseTwoAttackMultiplier = .55f;
+    [Min(.25f)] public float phaseChangeTime = .9f;
+    public Color phaseTwoColor = new Color(1f, .52f, .22f);
     public float arenaLeft = -8f, arenaRight = 8f;
     public Slider healthBar;
     public Transform target;
@@ -18,7 +23,18 @@ public sealed class BossController : MonoBehaviour
     float baseY;
     float jumpVelocity;
     bool jumping;
+    bool warnedForShot;
     bool dead;
+    bool phaseTwo;
+    float phaseReadyAt;
+    float flashEndsAt;
+    SpriteRenderer bossSprite;
+    Color phaseOneColor;
+    AudioClip phaseChangeSound;
+    AudioClip defeatSound;
+    AudioClip windUpSound;
+    AudioClip shotSound;
+    AudioClip landingSound;
 
     public int CurrentHealth => currentHealth;
     public int MaxHealth => maxHealth;
@@ -26,6 +42,13 @@ public sealed class BossController : MonoBehaviour
     void Awake()
     {
         currentHealth = Mathf.Max(1, maxHealth);
+        bossSprite = GetComponent<SpriteRenderer>();
+        if (bossSprite != null) phaseOneColor = bossSprite.color;
+        phaseChangeSound = Resources.Load<AudioClip>("Audio/SFX_BossPhaseTwo");
+        defeatSound = Resources.Load<AudioClip>("Audio/SFX_BossDefeat");
+        windUpSound = Resources.Load<AudioClip>("Audio/SFX_WindUp");
+        shotSound = Resources.Load<AudioClip>("Audio/SFX_Shot");
+        landingSound = Resources.Load<AudioClip>("Audio/SFX_Explosion");
         var collider = GetComponent<Collider2D>();
         collider.isTrigger = true;
     }
@@ -46,10 +69,14 @@ public sealed class BossController : MonoBehaviour
     void Update()
     {
         if (dead) return;
+        if (bossSprite != null)
+            bossSprite.color = Time.time < flashEndsAt ? Color.white : phaseTwo ? phaseTwoColor : phaseOneColor;
+        if (Time.time < phaseReadyAt) return;
         var p = transform.position;
         p.x = Mathf.Clamp(p.x + Mathf.Sin(Time.time * .8f) * Time.deltaTime * .55f, arenaLeft + 1f, arenaRight - 1f);
         if (!jumping && Time.time >= nextJump)
         {
+            AudioManager.Instance?.PlaySfx(windUpSound, .72f, .8f);
             jumping = true;
             jumpVelocity = Mathf.Sqrt(2f * Mathf.Abs(Physics2D.gravity.y) * jumpHeight);
         }
@@ -68,31 +95,61 @@ public sealed class BossController : MonoBehaviour
             }
         }
         transform.position = p;
-        if (target != null && Time.time >= nextAttack)
+        if (target == null) return;
+        if (!warnedForShot && Time.time >= nextAttack - shotWindUp)
         {
-            nextAttack = Time.time + attackInterval;
+            warnedForShot = true;
+            nextAttack = Mathf.Max(nextAttack, Time.time + shotWindUp);
+            AudioManager.Instance?.PlaySfx(windUpSound);
+        }
+        if (warnedForShot && Time.time >= nextAttack)
+        {
+            warnedForShot = false;
+            nextAttack = Time.time + attackInterval * (phaseTwo ? phaseTwoAttackMultiplier : 1f);
             FireAtPlayer();
         }
+    }
+
+    public void SetMaxHealth(int value)
+    {
+        maxHealth = Mathf.Max(1, value);
+        currentHealth = maxHealth;
+        UpdateBar();
     }
 
     public void SetHealthBar(Slider slider) { healthBar = slider; UpdateBar(); }
 
     public void TakeDamage(int amount)
     {
-        if (dead || amount <= 0) return;
+        if (dead || amount <= 0 || Time.time < phaseReadyAt) return;
         currentHealth = Mathf.Max(0, currentHealth - amount);
+        if (currentHealth == 0 && !phaseTwo)
+        {
+            BeginSecondPhase();
+            return;
+        }
+        flashEndsAt = Time.time + .08f;
         UpdateBar();
-        var renderer = GetComponent<SpriteRenderer>();
-        if (renderer != null) StartCoroutine(HitFlash(renderer));
         if (currentHealth == 0) Die();
     }
 
-    System.Collections.IEnumerator HitFlash(SpriteRenderer renderer)
+    void BeginSecondPhase()
     {
-        Color old = renderer.color;
-        renderer.color = Color.white;
-        yield return new WaitForSeconds(.08f);
-        if (renderer != null) renderer.color = old;
+        phaseTwo = true;
+        currentHealth = maxHealth;
+        phaseReadyAt = Time.time + phaseChangeTime;
+        warnedForShot = false;
+        nextAttack = phaseReadyAt + shotWindUp;
+        nextJump = phaseReadyAt + 1.5f;
+        jumping = false;
+        jumpVelocity = 0f;
+        var position = transform.position;
+        position.y = baseY;
+        transform.position = position;
+        ClearAttacks();
+        if (bossSprite != null) bossSprite.color = phaseTwoColor;
+        UpdateBar();
+        AudioManager.Instance?.PlaySfx(phaseChangeSound, 1f, 1f);
     }
 
     void UpdateBar()
@@ -103,12 +160,17 @@ public sealed class BossController : MonoBehaviour
         if (healthBar.fillRect != null)
         {
             var fill = healthBar.fillRect.GetComponent<Image>();
-            if (fill != null) fill.fillAmount = currentHealth / (float)Mathf.Max(1, maxHealth);
+            if (fill != null)
+            {
+                fill.fillAmount = currentHealth / (float)Mathf.Max(1, maxHealth);
+                if (phaseTwo) fill.color = phaseTwoColor;
+            }
         }
     }
 
     void ReleaseShockwaves(float x)
     {
+        AudioManager.Instance?.PlaySfx(landingSound, .82f, .9f);
         SpawnShockwave(x, -1f);
         SpawnShockwave(x, 1f);
     }
@@ -137,6 +199,7 @@ public sealed class BossController : MonoBehaviour
 
     void FireAtPlayer()
     {
+        AudioManager.Instance?.PlaySfx(shotSound, .73f, .82f);
         var go = new GameObject("Warden orb");
         go.transform.position = transform.position + Vector3.left * .6f;
         go.transform.localScale = Vector3.one * .38f;
@@ -158,8 +221,24 @@ public sealed class BossController : MonoBehaviour
         if (dead) return;
         dead = true;
         foreach (var c in GetComponents<Collider2D>()) c.enabled = false;
-        foreach (var projectile in FindObjectsByType<BossProjectile>(FindObjectsSortMode.None)) Destroy(projectile.gameObject);
-        if (GameManager.Instance != null) GameManager.Instance.WinLevel();
-        Destroy(gameObject, 1.2f);
+        ClearAttacks();
+        AudioManager.Instance?.PlaySfx(defeatSound, 1f, 1f);
+        if (bossSprite != null) bossSprite.enabled = false;
+        if (GameManager.Instance != null) GameManager.Instance.WinLevel("LevelSelect", playDefaultSound: false);
+        Destroy(gameObject);
+    }
+
+    static void ClearAttacks()
+    {
+        foreach (var projectile in FindObjectsByType<BossProjectile>(FindObjectsSortMode.None))
+        {
+            projectile.gameObject.SetActive(false);
+            Destroy(projectile.gameObject);
+        }
+        foreach (var wave in FindObjectsByType<BossShockwave>(FindObjectsSortMode.None))
+        {
+            wave.gameObject.SetActive(false);
+            Destroy(wave.gameObject);
+        }
     }
 }

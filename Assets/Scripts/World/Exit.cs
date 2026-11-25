@@ -17,7 +17,6 @@ public class Exit : MonoBehaviour
         }
         var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
         int nextLevel = scene == "Level1" ? 2 : scene == "Level2" ? 3 : 0;
-        if (nextLevel > 0) SaveSystem.UnlockLevel(nextLevel);
         activated = true;
         GameManager.Instance.WinLevel(nextLevel > 0 ? "Level" + nextLevel : "LevelSelect");
     }

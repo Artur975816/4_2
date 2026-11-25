@@ -569,6 +569,7 @@ GameObject:
   - component: {fileID: 522927797}
   - component: {fileID: 522927796}
   - component: {fileID: 522927795}
+  - component: {fileID: 972110000}
   m_Layer: 0
   m_Name: Settings Button
   m_TagString: Untagged
@@ -702,6 +703,7 @@ GameObject:
   - component: {fileID: 565887741}
   - component: {fileID: 565887740}
   - component: {fileID: 565887739}
+  - component: {fileID: 972110001}
   m_Layer: 0
   m_Name: Quit Button
   m_TagString: Untagged
@@ -1287,6 +1289,7 @@ GameObject:
   - component: {fileID: 1511941478}
   - component: {fileID: 1511941477}
   - component: {fileID: 1511941476}
+  - component: {fileID: 972110002}
   m_Layer: 0
   m_Name: Play Button
   m_TagString: Untagged
@@ -2669,6 +2672,45 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2116488714}
   m_CullTransparentMesh: 1
+--- !u!114 &972110000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 522927793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c974034a024ee24689731e68824c4aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiClickSound
+  click: {fileID: 8300000, guid: 5e6306f5c9b299b42bd7924a9b7642fc, type: 3}
+--- !u!114 &972110001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 565887737}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c974034a024ee24689731e68824c4aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiClickSound
+  click: {fileID: 8300000, guid: 5e6306f5c9b299b42bd7924a9b7642fc, type: 3}
+--- !u!114 &972110002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1511941474}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c974034a024ee24689731e68824c4aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::UiClickSound
+  click: {fileID: 8300000, guid: 5e6306f5c9b299b42bd7924a9b7642fc, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

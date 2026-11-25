@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 public sealed class Shooter1 : MonoBehaviour
 {
@@ -16,13 +17,18 @@ public sealed class Shooter1 : MonoBehaviour
         if (keyboard != null && keyboard.xKey.wasPressedThisFrame) Fire();
         var pad = Gamepad.current;
         if (pad != null && pad.buttonWest.wasPressedThisFrame) Fire();
+    }
+
+    void LateUpdate()
+    {
         var mouse = Mouse.current;
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame) Fire();
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame &&
+            (EventSystem.current == null || !EventSystem.current.IsPointerOverGameObject())) Fire();
     }
 
     public void Fire()
     {
-        if (Time.time < nextFireTime || (GameManager.Instance != null && GameManager.Instance.IsFinished)) return;
+        if (Time.timeScale == 0f || Time.time < nextFireTime || (GameManager.Instance != null && GameManager.Instance.IsFinished)) return;
         nextFireTime = Time.time + fireCooldown;
         Assignment6.A6Audio.PlayShot();
         Vector2 direction = Vector2.right;

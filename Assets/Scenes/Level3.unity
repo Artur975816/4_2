@@ -2575,7 +2575,7 @@ AudioSource:
   m_GameObject: {fileID: 835132499}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 24300005, guid: a6124b7f342141c390bb000000000063, type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 1
@@ -2861,6 +2861,9 @@ MonoBehaviour:
   projectileSpeed: 5
   jumpHeight: 2.5
   jumpInterval: 4.5
+  phaseTwoAttackMultiplier: 0.55
+  phaseChangeTime: 0.9
+  phaseTwoColor: {r: 1, g: 0.52, b: 0.22, a: 1}
   arenaLeft: -10
   arenaRight: 10
   healthBar: {fileID: 218103407}

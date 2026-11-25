@@ -1,26 +1,35 @@
-# Moss & Moon — platformer project
+# Moss & Moon — mobile 2D platformer
 
-Unity project made for Unity 6.0.3f1. Open this folder in Unity Hub and start at `MainMenu`.
+Open the project with Unity 6000.3.25f1 and run `MainMenu`.
 
 ## Controls
 
-- Move: A/D or left/right arrows; gamepad left stick; on-screen stick on touch devices.
-- Jump: Space, W, Up, gamepad South, or the on-screen JUMP button. Releasing jump early shortens the jump.
-- Fire: X, left mouse button, gamepad West, or the on-screen FIRE button.
-- Pause: Escape, gamepad Start, or the on-screen pause button.
+- PC: A/D or ←/→ to move; Space/W/↑ to jump; X or left mouse button to fire; Escape to pause.
+- Phone: drag the large movement stick, tap JUMP or FIRE, and use the top-right pause button.
 
-## Level flow
+The touch HUD uses `GameHUD/SafeArea`. The `SafeArea` component keeps the controls away from notches and rounded screen corners.
 
-`Level1` and `Level2` retain their authored scene objects. Runtime setup adds a longer platform route, two moving platforms, collectibles, a checkpoint, fall recovery, arena edges, and touch controls. Finishing Level 1 unlocks Level 2; finishing Level 2 unlocks the Level 3 boss arena. Defeating the boss ends the run and offers a return to the menu.
+## Scene flow
 
-Level 3 had no playable arena objects in its scene, so `RuntimeLevelBootstrap` builds that arena from the project's existing pixel-art style at scene load. The player Animator Controller is loaded from `Assets/Resources/Player.controller`; it reuses the existing idle, run, and jump clips.
+`MainMenu` → `LevelSelect` → `Level1` → `Level2` → `Level3`. Each gameplay scene has its own Player object, HUD and level objects. Coins are counted separately per level; the exit only works after all coins in that scene are collected. Defeating the Level 3 boss opens the win flow and returns to level selection.
 
-## Physics and combat
+## Audio
 
-Player movement uses a 2.1-unit jump height, 5.5-unit horizontal speed, 0.08-second coyote time, and 0.1-second input buffer. Ground contact checks three downward rays against the Default and Ground layers, excluding the player's own collider. Falling uses increased gravity. Moving platforms use kinematic Rigidbody2D movement and pass their velocity to a player standing on top.
+`MoonGarden.mixer` has Master, Music and SFX groups. The Music Volume subgroup receives the music sources and applies the saved slider setting. Its parent Music group applies the `Paused` snapshot at −6 dB with a 1.2 kHz Lowpass. `AudioManager` uses `20 * log10(volume)` for both sliders and crossfades between two persistent music sources. Reloading a level leaves the selected track playing.
 
-Player health, hazard damage, boss health, projectile hits, checkpoint respawns, and scene transitions use one gameplay flow. Boss health is clamped and the arena slider updates on every hit. Scene progression is selected by scene name so it does not depend on Build Settings order.
+| In-project asset | Source | License |
+| --- | --- | --- |
+| `BGM_Menu.ogg` | [Menu Music by wipics](https://opengameart.org/content/menu-music-1) | CC0 |
+| `BGM_Platformer.mp3` | [Tower Defense Theme by DST](https://opengameart.org/content/tower-defense-theme) | CC0 |
+| `SFX_Jump.ogg`, `SFX_Hurt.ogg`, `SFX_Pickup.ogg`, `SFX_Shot.ogg`, `SFX_Explosion.ogg`, `SFX_Victory.ogg` | Existing Kenney effects catalogued in `AudioCredits.txt`. The original filename and exact pack mapping were not recorded. Source packs are [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds), [Impact Sounds](https://kenney.nl/assets/impact-sounds), [Interface Sounds](https://kenney.nl/assets/interface-sounds), and [Music Jingles](https://kenney.nl/assets/music-jingles). | CC0 1.0, with pack licenses in `Assets/Resources/Audio` |
+| `SFX_WindUp.wav`, `SFX_Death.wav`, `SFX_UIClick.wav`, `SFX_Lose.wav`, `SFX_BossPhaseTwo.wav`, `SFX_BossDefeat.wav` | Original synthesized effects made for this project | Original project assets |
 
-## Verification
+In the Audio Mixer window, select MoonGarden and show Master, Music, Music Volume, SFX and the Paused snapshot. In Play Mode, start at MainMenu, open Level1, pause and resume, then move both sliders in Settings. Close and reopen the game to check both saved values.
 
-Unity batch import and C# compilation were run during implementation. The remaining release check is to open each level in Play mode and verify the touch UI on a phone or Device Simulator; no physical device run was available during implementation. The existing animation assets provide idle, run, and jump clips; separate fall, land, hurt, death, and victory clips are not present.
+## Important authoring rule
+
+`Player`, bosses, platforms and coins are saved in the level scenes. The bootstrap sets up services and supplies touch HUD controls where they are missing.
+
+## Before Android build
+
+Open the project through Unity Hub. Select Android in Build Profiles, keep the landscape orientation and build the APK.

@@ -13,18 +13,27 @@ public class SettingsManager : MonoBehaviour
     {
         if (musicSlider != null)
         {
+            musicSlider.minValue = .0001f;
+            musicSlider.maxValue = 1f;
             musicSlider.SetValueWithoutNotify(SaveSystem.MusicVolume);
             musicSlider.onValueChanged.AddListener(SetMusic);
         }
         if (sfxSlider != null)
         {
+            sfxSlider.minValue = .0001f;
+            sfxSlider.maxValue = 1f;
             sfxSlider.SetValueWithoutNotify(SaveSystem.SfxVolume);
             sfxSlider.onValueChanged.AddListener(SetSfx);
         }
+        if (languageDropdown != null)
+        {
+            languageDropdown.SetValueWithoutNotify(SaveSystem.LanguageIndex);
+            languageDropdown.onValueChanged.AddListener(SaveSystem.SetLanguageIndex);
+        }
         if (qualityDropdown != null)
         {
-            qualityDropdown.SetValueWithoutNotify(QualitySettings.GetQualityLevel());
-            qualityDropdown.onValueChanged.AddListener(QualitySettings.SetQualityLevel);
+            qualityDropdown.SetValueWithoutNotify(SaveSystem.QualityLevel);
+            qualityDropdown.onValueChanged.AddListener(SaveSystem.SetQualityLevel);
         }
     }
 
@@ -32,6 +41,8 @@ public class SettingsManager : MonoBehaviour
     {
         if (musicSlider != null) musicSlider.onValueChanged.RemoveListener(SetMusic);
         if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(SetSfx);
+        if (qualityDropdown != null) qualityDropdown.onValueChanged.RemoveListener(SaveSystem.SetQualityLevel);
+        if (languageDropdown != null) languageDropdown.onValueChanged.RemoveListener(SaveSystem.SetLanguageIndex);
     }
 
     private void SetMusic(float value)

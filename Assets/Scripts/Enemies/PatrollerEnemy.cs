@@ -29,19 +29,30 @@ public class PatrollerEnemy : MonoBehaviour
     [SerializeField] float cooldown = 1.5f;
     [SerializeField] int damage = 1;
 
+    public void ApplyBalance(float patrol, float chase, float view, int hitDamage)
+    {
+        patrolSpeed = patrol; chaseSpeed = chase; viewRange = view; damage = hitDamage;
+    }
+
     void Start()
     {
-        if (player == null) player = GameObject.FindGameObjectWithTag("Player").transform; // cached once
+        if (player == null)
+        {
+            var playerObject = GameObject.FindGameObjectWithTag("Player");
+            if (playerObject != null) player = playerObject.transform;
+        }
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
         minX = maxX = transform.position.x;
-        foreach (var p in points) { minX = Mathf.Min(minX, p.position.x); maxX = Mathf.Max(maxX, p.position.x); }
+        if (points != null)
+            foreach (var p in points)
+                if (p != null) { minX = Mathf.Min(minX, p.position.x); maxX = Mathf.Max(maxX, p.position.x); }
         SetState(State.Patrol);
     }
 
     Vector2 Eye() => (Vector2)transform.position + eyeOffset;
-    bool Sees() => Sight2D.CanSee(Eye(), Vector2.right * facing, player, viewRange, fov, obstacleMask);
-    float Dist() => Vector2.Distance(transform.position, player.position);
+    bool Sees() => player != null && Sight2D.CanSee(Eye(), Vector2.right * facing, player, viewRange, fov, obstacleMask);
+    float Dist() => player != null ? Vector2.Distance(transform.position, player.position) : float.PositiveInfinity;
 
     void Update()
     {
@@ -49,12 +60,16 @@ public class PatrollerEnemy : MonoBehaviour
         switch (state)
         {
             case State.Patrol:
-                MoveTo(points[wp].position.x, patrolSpeed, false);
-                if (Mathf.Abs(transform.position.x - points[wp].position.x) < 0.05f) wp = (wp + 1) % points.Length;
+                if (points != null && points.Length > 0 && points[wp] != null)
+                {
+                    MoveTo(points[wp].position.x, patrolSpeed, false);
+                    if (Mathf.Abs(transform.position.x - points[wp].position.x) < 0.05f) wp = (wp + 1) % points.Length;
+                }
                 if (Sees()) SetState(State.Chase);
                 break;
 
             case State.Chase:
+                if (player == null) { SetState(State.Patrol); break; }
                 if (Sees()) timer = 0f;                              // timer = time since last seen
                 MoveTo(player.position.x, chaseSpeed, true);
                 if (Dist() < attackRange && Time.time >= nextAttackTime && Sight2D.OnScreen(transform.position))
@@ -66,7 +81,7 @@ public class PatrollerEnemy : MonoBehaviour
                 if (timer >= windUp)
                 {
                     if (Dist() < attackRange * 1.2f)                 // player stepped away -> miss
-                        player.GetComponentInParent<Assignment6.Health>()?.TakeDamage(damage);
+                        player?.GetComponentInParent<Assignment6.Health>()?.TakeDamage(damage);
                     nextAttackTime = Time.time + cooldown;
                     SetState(State.Recover);
                 }
@@ -92,6 +107,7 @@ public class PatrollerEnemy : MonoBehaviour
     void SetState(State next)
     {
         state = next; timer = 0f;
+        if (next == State.Attack) Assignment6.A6Audio.PlayEnemyWarning();
         if (sprite != null) sprite.color = next == State.Attack ? Color.red : baseColor;
         if (stateLabel != null) stateLabel.text = next.ToString();
     }

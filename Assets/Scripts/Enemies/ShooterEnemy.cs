@@ -37,9 +37,18 @@ public class ShooterEnemy : MonoBehaviour
     [SerializeField] int damage = 1;
     [SerializeField] Color aimColor = Color.red;
 
+    public void ApplyBalance(float view, int hitDamage)
+    {
+        viewRange = view; damage = hitDamage;
+    }
+
     void Start()
     {
-        if (player == null) player = GameObject.FindGameObjectWithTag("Player").transform;
+        if (player == null)
+        {
+            var playerObject = GameObject.FindGameObjectWithTag("Player");
+            if (playerObject != null) player = playerObject.transform;
+        }
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
         facing = startFacing; homeX = transform.position.x;
@@ -51,8 +60,8 @@ public class ShooterEnemy : MonoBehaviour
 
     Vector2 Eye() => (Vector2)transform.position + eyeOffset;
     Vector2 Muzzle() => muzzle != null ? (Vector2)muzzle.position : (Vector2)transform.position + new Vector2(facing * 0.5f, 0.2f);
-    bool Sees() => Sight2D.CanSee(Eye(), Vector2.right * facing, player, viewRange, fov, obstacleMask);
-    float HDist() => Mathf.Abs(player.position.x - transform.position.x);
+    bool Sees() => player != null && Sight2D.CanSee(Eye(), Vector2.right * facing, player, viewRange, fov, obstacleMask);
+    float HDist() => player != null ? Mathf.Abs(player.position.x - transform.position.x) : float.PositiveInfinity;
 
     void Update()
     {
@@ -64,6 +73,7 @@ public class ShooterEnemy : MonoBehaviour
                 break;
 
             case State.KeepDistance:
+                if (player == null) { SetState(State.Idle); break; }
                 FacePlayer();
                 if (Sees()) timer = 0f;                              // timer = time since last seen
                 Reposition();
@@ -131,6 +141,8 @@ public class ShooterEnemy : MonoBehaviour
         laser.enabled = next == State.Aim;
         if (next == State.Aim)
         {
+            if (player == null) { state = State.Idle; laser.enabled = false; return; }
+            Assignment6.A6Audio.PlayEnemyWarning();
             aimDir = ((Vector2)player.position - Muzzle()).normalized;   // locked at the start of the aim
             UpdateLaser();
         }

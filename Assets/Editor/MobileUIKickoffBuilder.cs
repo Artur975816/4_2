@@ -73,6 +73,15 @@ public static class MobileUIKickoffBuilder
         Debug.Log("Mobile UI built: MainMenu + HUD/Pause in Level1-3. Now test in Device Simulator (16:9, notch phone, 4:3 tablet).");
     }
 
+    /// <summary>Non-interactive entry point used to bake the same authored UI from Unity batch mode.</summary>
+    public static void BuildAllWithoutDialogs()
+    {
+        BuildScene("Assets/Scenes/MainMenu.unity", BuildMainMenu);
+        foreach (var level in Levels) BuildScene("Assets/Scenes/" + level + ".unity", BuildLevelUI);
+        AssetDatabase.SaveAssets();
+        Debug.Log("Mobile UI baked into MainMenu and Level1-3.");
+    }
+
     static void BuildScene(string path, System.Action build)
     {
         var scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
@@ -125,6 +134,7 @@ public static class MobileUIKickoffBuilder
 
     static void BuildLevelUI()
     {
+        EnsureScenePlayerComponents();
         var ui = Object.FindFirstObjectByType<UIManager>(FindObjectsInactive.Include);
         if (ui == null) ui = new GameObject("UIManager").AddComponent<UIManager>();
 
@@ -172,6 +182,11 @@ public static class MobileUIKickoffBuilder
         var pauseButton = pause.gameObject.AddComponent<PauseButton>();
         UnityEventTools.AddPersistentListener(pause.onClick, new UnityAction(pauseButton.TogglePause));
 
+        // These are saved scene objects, rather than controls generated at runtime.
+        // Inside SafeArea they adapt to display cut-outs and different aspect ratios.
+        BuildTouchControls(safe);
+        BuildPlayerHealthBar(safe);
+
         // ---------- Pause screen (full-screen panel + its own SafeArea)
         var pausePanel = NewPanel("Pause Panel", canvas.transform, Dim);
         var pauseSafe = NewSafeArea(pausePanel.transform);
@@ -211,6 +226,21 @@ public static class MobileUIKickoffBuilder
         winPanel.transform.SetAsLastSibling();
         overPanel.transform.SetAsLastSibling();
         EditorUtility.SetDirty(ui);
+    }
+
+    static void EnsureScenePlayerComponents()
+    {
+        var player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null)
+        {
+            Debug.LogError("The open level has no scene-authored Player. Nothing was generated.");
+            return;
+        }
+
+        if (player.GetComponent<Assignment6.Health>() == null) player.AddComponent<Assignment6.Health>();
+        if (player.GetComponent<Shooter1>() == null) player.AddComponent<Shooter1>();
+        if (player.GetComponent<Assignment6.A6Audio>() == null) player.AddComponent<Assignment6.A6Audio>();
+        EditorUtility.SetDirty(player);
     }
 
     // ---------------------------------------------------------------- helpers: canvas / safe area
@@ -347,6 +377,7 @@ public static class MobileUIKickoffBuilder
 
         var button = image.gameObject.AddComponent<Button>();
         button.targetGraphic = image;
+        image.gameObject.AddComponent<UiClickSound>();
 
         var text = NewTmp("Label", image.transform, label, TMP_Settings.defaultFontAsset);
         Stretch(text.rectTransform);
@@ -355,6 +386,74 @@ public static class MobileUIKickoffBuilder
         text.color = Color.white;
         text.alignment = TextAlignmentOptions.Center;
         return button;
+    }
+
+    static void BuildTouchControls(Transform safe)
+    {
+        var old = safe.Find("Mobile Controls");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+
+        var root = new GameObject("Mobile Controls", typeof(RectTransform));
+        root.transform.SetParent(safe, false);
+        Stretch(root.GetComponent<RectTransform>());
+
+        var stick = NewImage("Movement Stick", root.transform, new Color(.04f, .12f, .14f, .70f));
+        stick.sprite = RoundedSprite();
+        stick.type = Image.Type.Sliced;
+        stick.raycastTarget = true;
+        PlaceAt(stick.rectTransform, new Vector2(0, 0), new Vector2(150, 150), new Vector2(260, 260));
+        var joystick = stick.gameObject.AddComponent<MobileJoystick>();
+        joystick.maxDragDistance = 86f;
+
+        var knob = NewImage("Stick knob", stick.transform, new Color(.95f, .62f, .35f, .95f));
+        knob.sprite = RoundedSprite();
+        knob.type = Image.Type.Sliced;
+        knob.raycastTarget = false;
+        knob.rectTransform.anchorMin = knob.rectTransform.anchorMax = new Vector2(.5f, .5f);
+        knob.rectTransform.pivot = new Vector2(.5f, .5f);
+        knob.rectTransform.sizeDelta = new Vector2(112, 112);
+        joystick.knob = knob.rectTransform;
+
+        var jump = NewButton("Jump Button", root.transform, "JUMP", 46, new Color(.88f, .48f, .22f, .90f), new Vector2(1, 0), new Vector2(-150, 155), new Vector2(180, 180));
+        jump.gameObject.AddComponent<MobileControlButton>().jumpButton = true;
+
+        var fire = NewButton("Fire Button", root.transform, "FIRE", 42, new Color(.68f, .25f, .25f, .88f), new Vector2(1, 0), new Vector2(-355, 125), new Vector2(155, 155));
+        fire.gameObject.AddComponent<MobileControlButton>().jumpButton = false;
+    }
+
+    static void BuildPlayerHealthBar(Transform safe)
+    {
+        var old = safe.Find("Player Health");
+        if (old != null) Object.DestroyImmediate(old.gameObject);
+
+        var root = new GameObject("Player Health", typeof(RectTransform));
+        root.transform.SetParent(safe, false);
+        PlaceAt(root.GetComponent<RectTransform>(), new Vector2(0, 1), new Vector2(80, -285), new Vector2(520, 62));
+
+        var background = NewImage("Background", root.transform, new Color(.03f, .06f, .08f, .88f));
+        Stretch(background.rectTransform);
+        var fill = NewImage("Fill", root.transform, new Color(.88f, .22f, .28f, 1f));
+        fill.rectTransform.anchorMin = Vector2.zero;
+        fill.rectTransform.anchorMax = Vector2.one;
+        fill.rectTransform.pivot = new Vector2(0, .5f);
+        fill.rectTransform.offsetMin = new Vector2(8, 8);
+        fill.rectTransform.offsetMax = new Vector2(-8, -8);
+
+        var labelObject = new GameObject("Label", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+        labelObject.transform.SetParent(root.transform, false);
+        var label = labelObject.GetComponent<Text>();
+        label.text = "HP 3 / 3";
+        label.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        label.fontSize = 32;
+        label.fontStyle = FontStyle.Bold;
+        label.alignment = TextAnchor.MiddleCenter;
+        label.color = Color.white;
+        label.raycastTarget = false;
+        Stretch(label.rectTransform);
+
+        var bar = root.AddComponent<PlayerHealthBar>();
+        bar.fill = fill.rectTransform;
+        bar.label = label;
     }
 
     static TMP_Text FindTmp(Transform root, string name)

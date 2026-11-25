@@ -29,7 +29,5 @@ public class PlayerAnimator : MonoBehaviour
         anim.SetFloat("Speed", Mathf.Abs(horizontal));
         anim.SetFloat("VerticalSpeed", rb.linearVelocity.y);
         anim.SetBool("Grounded", movement != null ? movement.IsGrounded : Mathf.Abs(rb.linearVelocity.y) < 0.08f);
-        if (spriteRenderer != null && Mathf.Abs(horizontal) > runThreshold)
-            spriteRenderer.flipX = horizontal < 0;
     }
 }

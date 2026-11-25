@@ -28,14 +28,24 @@ public class ChargerEnemy : MonoBehaviour
     [SerializeField] Color windUpColor = Color.red;
     [SerializeField] Color stunColor = new Color(0.55f, 0.65f, 1f);
 
+    public void ApplyBalance(float range, int hitDamage)
+    {
+        triggerRange = range;
+        damage = hitDamage;
+    }
+
     void Start()
     {
-        if (player == null) player = GameObject.FindGameObjectWithTag("Player").transform;
+        if (player == null)
+        {
+            var playerObject = GameObject.FindGameObjectWithTag("Player");
+            if (playerObject != null) player = playerObject.transform;
+        }
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
         var col = GetComponent<Collider2D>();
         half = col != null ? (Vector2)col.bounds.extents : new Vector2(0.5f, 0.5f);
-        var pc = player.GetComponentInChildren<Collider2D>();
+        var pc = player != null ? player.GetComponentInChildren<Collider2D>() : null;
         playerHalf = pc != null ? (Vector2)pc.bounds.extents : new Vector2(0.36f, 0.57f);
         facing = startFacing; ApplyFlip();
         lane = Sight2D.MakeLine(gameObject, 0.12f, 1);
@@ -44,7 +54,7 @@ public class ChargerEnemy : MonoBehaviour
     }
 
     Vector2 Eye() => (Vector2)transform.position + eyeOffset;
-    bool Sees() => Sight2D.CanSee(Eye(), Vector2.right * facing, player, triggerRange, fov, obstacleMask);
+    bool Sees() => player != null && Sight2D.CanSee(Eye(), Vector2.right * facing, player, triggerRange, fov, obstacleMask);
     void ApplyFlip() { if (sprite != null) sprite.flipX = facing < 0f; }
 
     void Update()
@@ -120,6 +130,8 @@ public class ChargerEnemy : MonoBehaviour
 
         if (next == State.WindUp)
         {
+            if (player == null) { state = State.Idle; lane.enabled = false; return; }
+            Assignment6.A6Audio.PlayEnemyWarning();
             float dx = player.position.x - transform.position.x;
             dashDir = Mathf.Abs(dx) > 0.01f ? Mathf.Sign(dx) : facing;   // locked here
             facing = dashDir; ApplyFlip();

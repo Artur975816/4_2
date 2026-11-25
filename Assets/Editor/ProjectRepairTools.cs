@@ -316,7 +316,7 @@ public static class ProjectRepairTools
         AnimationClip idle = MakeClip("Idle", new[] { "Idle_0", "Idle_1" }, .34f, true);
         AnimationClip run = MakeClip("Run", new[] { "Run_0", "Run_1", "Run_2", "Run_3" }, .105f, true);
         AnimationClip jump = MakeClip("Jump", new[] { "Jump_0" }, .14f, false);
-        AnimationClip fall = MakeClip("Fall", new[] { "Fall_0" }, .14f, false);
+        AnimationClip fall = MakeClip("Fall", new[] { "Run_0" }, .14f, false);
         AnimationClip hurt = MakeClip("Hurt", new[] { "Hurt_0" }, .12f, false);
         AnimationClip death = MakeClip("Death", new[] { "Death_0", "Death_1" }, .25f, false);
         AnimationClip victory = MakeClip("Victory", new[] { "Victory_0", "Victory_1" }, .24f, false);
@@ -340,6 +340,8 @@ public static class ProjectRepairTools
         GroundTransition(idleState, jumpState, false, true); GroundTransition(runState, jumpState, false, true);
         GroundTransition(idleState, fallState, false, false); GroundTransition(runState, fallState, false, false);
         Transition(jumpState, fallState, "VerticalSpeed", AnimatorConditionMode.Less, -.05f);
+        GroundTransition(jumpState, idleState, true, false);
+        GroundTransition(jumpState, runState, true, false, true);
         GroundTransition(fallState, idleState, true, false, false);
         GroundTransition(fallState, runState, true, false, true);
         TriggerTransition(sm, hurtState, "Hurt"); TriggerTransition(sm, deathState, "Dead"); TriggerTransition(sm, victoryState, "Victory");
@@ -473,7 +475,13 @@ public static class ProjectRepairTools
         var importer = AssetImporter.GetAtPath(OutputRoot + "/" + name + ".png") as TextureImporter;
         if (importer == null) return;
         importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
-        importer.spritePixelsPerUnit = 32; importer.filterMode = FilterMode.Point; importer.textureCompression = TextureImporterCompression.Uncompressed; importer.alphaIsTransparency = true;
+        var settings = new TextureImporterSettings();
+        importer.ReadTextureSettings(settings);
+        settings.spriteAlignment = (int)SpriteAlignment.Custom;
+        float pivotY = name == "Idle_0" ? 20f : name == "Idle_1" ? 21f : 19f;
+        settings.spritePivot = new Vector2(.5f, pivotY / 32f);
+        importer.SetTextureSettings(settings);
+        importer.spritePixelsPerUnit = 24; importer.filterMode = FilterMode.Point; importer.textureCompression = TextureImporterCompression.Uncompressed; importer.alphaIsTransparency = true;
         importer.SaveAndReimport();
     }
     static AnimationClip MakeClip(string name, string[] frames, float step, bool loop)

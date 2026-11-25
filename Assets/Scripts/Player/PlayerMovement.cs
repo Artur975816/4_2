@@ -15,6 +15,8 @@ public sealed class PlayerMovement : MonoBehaviour
     public Transform groundCheck;
     [Min(0.01f)] public float groundCheckRadius = 0.12f;
     public LayerMask groundLayer;
+    [Tooltip("The player loses a life below this world-space height.")]
+    [SerializeField] float fallLimitY = -12f;
 
     Rigidbody2D rb;
     Collider2D body;
@@ -23,6 +25,10 @@ public sealed class PlayerMovement : MonoBehaviour
     Vector2 platformVelocity;
     float platformContactTime = -1f;
     bool grounded;
+    bool jumpReleasePending;
+    bool jumpInProgress;
+    readonly ContactPoint2D[] groundContacts = new ContactPoint2D[12];
+    readonly RaycastHit2D[] groundHits = new RaycastHit2D[12];
 
     public bool IsGrounded => grounded;
     public float HorizontalSpeed => rb ? rb.linearVelocity.x : 0f;
@@ -43,7 +49,6 @@ public sealed class PlayerMovement : MonoBehaviour
         ReadInput();
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame && GameManager.Instance != null)
             GameManager.Instance.TogglePause();
-        if (jumpBufferCounter > 0f) jumpBufferCounter -= Time.unscaledDeltaTime;
     }
 
     void ReadInput()
@@ -72,17 +77,39 @@ public sealed class PlayerMovement : MonoBehaviour
         moveInput = Mathf.Clamp(moveInput, -1f, 1f);
     }
 
-    public void QueueJump() => jumpBufferCounter = jumpBuffer;
+    public void QueueJump()
+    {
+        if (Time.timeScale <= 0f) return;
+        jumpBufferCounter = Mathf.Max(jumpBuffer, Time.fixedDeltaTime);
+        jumpReleasePending = false;
+    }
+
+    public void ResetAfterRespawn()
+    {
+        jumpBufferCounter = coyoteCounter = 0f;
+        platformVelocity = Vector2.zero;
+        platformContactTime = float.NegativeInfinity;
+        grounded = false;
+        jumpReleasePending = jumpInProgress = false;
+        rb.gravityScale = baseGravity;
+    }
 
     public void CutJump()
     {
-        if (rb != null && rb.linearVelocity.y > 0f)
-            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
+        if (Time.timeScale > 0f && (jumpInProgress || jumpBufferCounter > 0f))
+            jumpReleasePending = true;
     }
 
     void FixedUpdate()
     {
+        if (rb.position.y < fallLimitY && GameManager.Instance != null)
+        {
+            GameManager.Instance.LoseLife();
+            return;
+        }
+
         if (Time.fixedTime - platformContactTime > Time.fixedDeltaTime * 1.5f) platformVelocity = Vector2.zero;
+        if (rb.linearVelocity.y <= 0f) jumpInProgress = false;
         grounded = CheckGrounded();
         if (grounded) coyoteCounter = coyoteTime;
         else coyoteCounter = Mathf.Max(0f, coyoteCounter - Time.fixedDeltaTime);
@@ -92,44 +119,50 @@ public sealed class PlayerMovement : MonoBehaviour
         if (grounded && Mathf.Abs(platformVelocity.y) > 0.01f) velocity.y = platformVelocity.y;
         rb.linearVelocity = velocity;
 
-        if (jumpBufferCounter > 0f && coyoteCounter > 0f)
+        if (jumpBufferCounter > 0f && (grounded || coyoteCounter > 0f))
         {
             float jumpSpeed = Mathf.Sqrt(2f * Mathf.Abs(Physics2D.gravity.y * baseGravity) * jumpHeight);
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpSpeed);
             jumpBufferCounter = 0f;
             coyoteCounter = 0f;
             grounded = false;
+            jumpInProgress = true;
             platformVelocity = Vector2.zero;
             Assignment6.A6Audio.PlayJump();
             if (GameManager.Instance != null) GameManager.Instance.NotifyJump();
+        }
+        else jumpBufferCounter = Mathf.Max(0f, jumpBufferCounter - Time.fixedDeltaTime);
+
+        if (jumpReleasePending && jumpInProgress && rb.linearVelocity.y > 0f)
+        {
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, rb.linearVelocity.y * jumpCutMultiplier);
+            jumpReleasePending = false;
         }
 
         float gravity = baseGravity;
         if (rb.linearVelocity.y < -0.05f) gravity *= fallGravityMultiplier;
         rb.gravityScale = gravity;
-        if (facingSprite && Mathf.Abs(rb.linearVelocity.x) > 0.05f) facingSprite.flipX = rb.linearVelocity.x < 0f;
+        if (facingSprite && Mathf.Abs(moveInput) > 0.05f) facingSprite.flipX = moveInput < 0f;
     }
 
     bool CheckGrounded()
     {
-        if (body == null) return false;
-        Bounds b = body.bounds;
-        float width = Mathf.Max(0.08f, b.size.x * 0.72f);
-        float y = b.min.y + 0.025f;
-        Vector2 left = new Vector2(b.center.x - width * 0.5f, y);
-        Vector2 right = new Vector2(b.center.x + width * 0.5f, y);
-        float distance = groundCheck != null ? groundCheckRadius + 0.035f : 0.12f;
-        return HasGround(left, distance) || HasGround((left + right) * 0.5f, distance) || HasGround(right, distance);
-    }
+        if (body == null || jumpInProgress) return false;
+        var filter = new ContactFilter2D { useTriggers = false };
+        filter.SetLayerMask(groundLayer);
 
-    bool HasGround(Vector2 origin, float distance)
-    {
-        var hits = Physics2D.RaycastAll(origin, Vector2.down, distance, groundLayer);
-        foreach (var hit in hits)
+        int contactCount = body.GetContacts(filter, groundContacts);
+        for (int i = 0; i < contactCount; i++)
         {
-            if (hit.collider == null || hit.collider.isTrigger || hit.normal.y <= 0.45f) continue;
-            if (hit.rigidbody == rb || hit.collider.transform == transform || hit.collider.transform.IsChildOf(transform)) continue;
-            return true;
+            if (groundContacts[i].normal.y > 0.55f) return true;
+        }
+
+        // A short shape cast covers the seam between adjacent platforms.
+        float probeDistance = Mathf.Min(groundCheckRadius, 0.055f);
+        int hitCount = body.Cast(Vector2.down, filter, groundHits, probeDistance);
+        for (int i = 0; i < hitCount; i++)
+        {
+            if (groundHits[i].distance > 0f && groundHits[i].normal.y > 0.55f) return true;
         }
         return false;
     }
