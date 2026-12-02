@@ -7,6 +7,7 @@ public class Coin : MonoBehaviour
     public float bobHeight = 0.12f;
     public float bobSpeed = 3f;
     private Vector3 startPos;
+    private bool collected;
 
     private void Start()
     {
@@ -21,7 +22,9 @@ public class Coin : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        if (!other.CompareTag("Player")) return;
+        if (collected || !other.CompareTag("Player")) return;
+        collected = true;
+        JuicePass.Current?.Pickup(transform.position);
         Assignment6.A6Audio.PlayPickup();
         if (GameManager.Instance != null) GameManager.Instance.AddCoin(value);
         SaveSystem.AddTotalCoins(value);

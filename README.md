@@ -33,3 +33,28 @@ In the Audio Mixer window, select MoonGarden and show Master, Music, Music Volum
 ## Before Android build
 
 Open the project through Unity Hub. Select Android in Build Profiles, keep the landscape orientation and build the APK.
+
+## Assignment 13 — Juice Pass
+
+Use the **FX ON/OFF** button in the bottom center of a level (or press **F8** in the editor). The FPS counter uses unscaled time. FX OFF disables the visual bursts, hit flash, post-processing, shake and hit stop. It keeps the same levels, gameplay rules and audio.
+
+| Event | How to show it |
+| --- | --- |
+| Hit | Shoot a regular enemy or the boss. A hit creates a brief flash and sparks. Boss hits, fatal hits and player damage also shake the camera and freeze gameplay for about 0.05 seconds. |
+| Pickup | Walk into a coin. |
+| Death | Defeat an enemy or lose a life. |
+| Landing | Jump and land on a platform. |
+| Win | Collect the required coins and enter the exit or defeat both phases of the boss. |
+
+### Script map
+
+- Gameplay events come from `Coin`, `PlayerMovement`, `Health`, `Enemy`, `BossController` and `GameManager`.
+- `JuicePass` plays the pooled bursts, applies the URP Volume, controls camera shake and displays the FPS counter and FX toggle.
+- `JuiceHitFlash` briefly uses the shared `JuiceHitFlash.shadergraph` material. The graph samples only the sprite's alpha and uses a warm white color for the silhouette.
+- `GameManager` applies the time scale from pause, win/lose and hit-stop state. This keeps the hit-stop timer from resuming a paused game.
+
+### Evidence for submission
+
+1. Build from **Tools → Moon Garden → Build Juice Pass APK**. Use **Build Juice Pass Profiler APK** for the Development Build that can connect to the Unity Profiler.
+2. On your Android phone, enable FX and take a screenshot during play once the counter reads at least 30 FPS. In **Window → Analysis → Profiler**, select the connected device and capture a busy interval with several effects.
+3. Record the same Level 1 jump, landing and coin pickup twice with the same starting position. Restart between takes and switch from FX OFF to FX ON. Put the two moments side by side. In the 2–3 minute English MP4, show all five events, the graph and the script map, with your own voice.

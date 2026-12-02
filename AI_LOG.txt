@@ -11,4 +11,6 @@ Main changes:
 
 Follow-up: fixed Level2 ground layer, fall life loss, multitouch input and stale player sprite references. Added four original audio clips for enemy warning, UI click, death and defeat.
 
+Assignment 13: Codex added the particle pool, Shader Graph hit flash, URP post-processing, camera shake, hit stop, FPS display, FX toggle and Android build commands. The phone screenshots and personally narrated recording require a real device session.
+
 The project owner remains responsible for reviewing the code, running the final device test and explaining the implementation during assessment.

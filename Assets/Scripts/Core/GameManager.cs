@@ -86,6 +86,16 @@ public class GameManager : MonoBehaviour
     public void LoseLife()
     {
         if (IsFinished) return;
+        var player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null)
+        {
+            Vector3 deathPosition = player.transform.position;
+            var camera = Camera.main;
+            // Falls below the pit are off-screen; show the burst where the player reappears.
+            if (camera != null && camera.WorldToViewportPoint(deathPosition).y < 0f && hasCheckpoint)
+                deathPosition = checkpointPosition;
+            JuicePass.Current?.Death(deathPosition);
+        }
         Lives--;
         if (UIManager.Instance != null) UIManager.Instance.RefreshHUD();
         if (Lives <= 0) GameOver();
@@ -137,15 +147,17 @@ public class GameManager : MonoBehaviour
         if (playDefaultSound) Assignment6.A6Audio.PlayWin();
         var player = GameObject.FindGameObjectWithTag("Player");
         var animator = player != null ? player.GetComponent<Animator>() : null;
+        if (player != null) JuicePass.Current?.Win(player.transform.position);
         if (animator != null) animator.SetTrigger("Victory");
-        Time.timeScale = 0f;
-        if (UIManager.Instance != null) UIManager.Instance.ShowWin();
+        ApplyGameplayTime();
         victoryReturn = StartCoroutine(ReturnAfterVictory(destinationScene));
     }
 
     IEnumerator ReturnAfterVictory(string destinationScene)
     {
-        yield return new WaitForSecondsRealtime(2.3f);
+        yield return new WaitForSecondsRealtime(.45f);
+        if (UIManager.Instance != null) UIManager.Instance.ShowWin();
+        yield return new WaitForSecondsRealtime(1.85f);
         victoryReturn = null;
         LoadScene(destinationScene);
     }
@@ -160,7 +172,7 @@ public class GameManager : MonoBehaviour
         var player = GameObject.FindGameObjectWithTag("Player");
         var animator = player != null ? player.GetComponent<Animator>() : null;
         if (animator != null) animator.SetTrigger("Dead");
-        Time.timeScale = 0f;
+        ApplyGameplayTime();
         if (UIManager.Instance != null) UIManager.Instance.ShowGameOver();
     }
 
@@ -168,7 +180,8 @@ public class GameManager : MonoBehaviour
     {
         if (IsFinished) return;
         IsPaused = !IsPaused;
-        Time.timeScale = IsPaused ? 0f : 1f;
+        if (IsPaused) JuicePass.Current?.CancelImpact();
+        ApplyGameplayTime();
         AudioManager.Instance?.SetPaused(IsPaused);
         if (UIManager.Instance != null) UIManager.Instance.ShowPause(IsPaused);
     }
@@ -176,6 +189,7 @@ public class GameManager : MonoBehaviour
     public void RestartCurrentLevel()
     {
         CancelVictoryReturn();
+        JuicePass.Current?.CancelImpact();
         Time.timeScale = 1f;
         IsPaused = false;
         IsFinished = false;
@@ -188,6 +202,7 @@ public class GameManager : MonoBehaviour
     {
         if (TryGetLevelNumber(sceneName, out int level) && !SaveSystem.IsLevelUnlocked(level)) return;
         CancelVictoryReturn();
+        JuicePass.Current?.CancelImpact();
         Time.timeScale = 1f;
         IsPaused = false;
         IsFinished = false;
@@ -217,4 +232,10 @@ public class GameManager : MonoBehaviour
     }
 
     public void ReturnToMenu() => LoadScene("MainMenu");
+
+    public void ApplyGameplayTime()
+    {
+        Time.timeScale = IsPaused || IsFinished ||
+                         (JuicePass.Current != null && JuicePass.Current.IsHitStopped) ? 0f : 1f;
+    }
 }

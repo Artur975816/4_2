@@ -27,9 +27,7 @@ public sealed class BossController : MonoBehaviour
     bool dead;
     bool phaseTwo;
     float phaseReadyAt;
-    float flashEndsAt;
     SpriteRenderer bossSprite;
-    Color phaseOneColor;
     AudioClip phaseChangeSound;
     AudioClip defeatSound;
     AudioClip windUpSound;
@@ -43,7 +41,6 @@ public sealed class BossController : MonoBehaviour
     {
         currentHealth = Mathf.Max(1, maxHealth);
         bossSprite = GetComponent<SpriteRenderer>();
-        if (bossSprite != null) phaseOneColor = bossSprite.color;
         phaseChangeSound = Resources.Load<AudioClip>("Audio/SFX_BossPhaseTwo");
         defeatSound = Resources.Load<AudioClip>("Audio/SFX_BossDefeat");
         windUpSound = Resources.Load<AudioClip>("Audio/SFX_WindUp");
@@ -69,8 +66,6 @@ public sealed class BossController : MonoBehaviour
     void Update()
     {
         if (dead) return;
-        if (bossSprite != null)
-            bossSprite.color = Time.time < flashEndsAt ? Color.white : phaseTwo ? phaseTwoColor : phaseOneColor;
         if (Time.time < phaseReadyAt) return;
         var p = transform.position;
         p.x = Mathf.Clamp(p.x + Mathf.Sin(Time.time * .8f) * Time.deltaTime * .55f, arenaLeft + 1f, arenaRight - 1f);
@@ -123,12 +118,12 @@ public sealed class BossController : MonoBehaviour
     {
         if (dead || amount <= 0 || Time.time < phaseReadyAt) return;
         currentHealth = Mathf.Max(0, currentHealth - amount);
+        JuicePass.Current?.Hit(transform.position, bossSprite, true);
         if (currentHealth == 0 && !phaseTwo)
         {
             BeginSecondPhase();
             return;
         }
-        flashEndsAt = Time.time + .08f;
         UpdateBar();
         if (currentHealth == 0) Die();
     }
@@ -220,6 +215,7 @@ public sealed class BossController : MonoBehaviour
     {
         if (dead) return;
         dead = true;
+        JuicePass.Current?.Death(transform.position);
         foreach (var c in GetComponents<Collider2D>()) c.enabled = false;
         ClearAttacks();
         AudioManager.Instance?.PlaySfx(defeatSound, 1f, 1f);

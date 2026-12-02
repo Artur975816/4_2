@@ -51,6 +51,8 @@ public sealed class RuntimeLevelBootstrap : MonoBehaviour
             Debug.LogError($"{scene.name} has no scene-authored Player object.");
 
         RuntimeMobileHud.Ensure();
+        var hud = GameObject.Find("GameHUD");
+        JuicePass.Attach(Camera.main, hud != null ? hud.transform.Find("SafeArea") ?? hud.transform : null);
     }
 
     static void EnsureInputSystemEventSystem()

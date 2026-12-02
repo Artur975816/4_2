@@ -16,7 +16,13 @@ public class Enemy : MonoBehaviour
     {
         if (defeated || amount <= 0) return;
         health = Mathf.Max(0, health - amount);
-        if (health == 0) { defeated = true; Destroy(gameObject); }
+        JuicePass.Current?.Hit(transform.position, GetComponentInChildren<SpriteRenderer>(), health == 0);
+        if (health == 0)
+        {
+            defeated = true;
+            JuicePass.Current?.Death(transform.position);
+            Destroy(gameObject);
+        }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)

@@ -27,6 +27,7 @@ public sealed class PlayerMovement : MonoBehaviour
     bool grounded;
     bool jumpReleasePending;
     bool jumpInProgress;
+    float airborneTime;
     readonly ContactPoint2D[] groundContacts = new ContactPoint2D[12];
     readonly RaycastHit2D[] groundHits = new RaycastHit2D[12];
 
@@ -90,6 +91,7 @@ public sealed class PlayerMovement : MonoBehaviour
         platformVelocity = Vector2.zero;
         platformContactTime = float.NegativeInfinity;
         grounded = false;
+        airborneTime = 0f;
         jumpReleasePending = jumpInProgress = false;
         rb.gravityScale = baseGravity;
     }
@@ -111,6 +113,13 @@ public sealed class PlayerMovement : MonoBehaviour
         if (Time.fixedTime - platformContactTime > Time.fixedDeltaTime * 1.5f) platformVelocity = Vector2.zero;
         if (rb.linearVelocity.y <= 0f) jumpInProgress = false;
         grounded = CheckGrounded();
+        if (grounded)
+        {
+            if (airborneTime >= .12f && body != null)
+                JuicePass.Current?.Land(new Vector3(body.bounds.center.x, body.bounds.min.y + .04f));
+            airborneTime = 0f;
+        }
+        else airborneTime += Time.fixedDeltaTime;
         if (grounded) coyoteCounter = coyoteTime;
         else coyoteCounter = Mathf.Max(0f, coyoteCounter - Time.fixedDeltaTime);
 
