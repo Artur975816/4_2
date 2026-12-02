@@ -1,0 +1,23 @@
+Audio assets included in this game
+
+Level music: "Tower Defense Theme" by DST, obtained from OpenGameArt.
+License: CC0.
+Source: https://opengameart.org/content/tower-defense-theme
+
+Menu music: "Menu Music" by wipics, obtained from OpenGameArt.
+License: CC0 / Public Domain.
+Source: https://opengameart.org/content/menu-music-1
+
+Sound effects: selected clips from Kenney's Sci-fi Sounds, Impact Sounds,
+Interface Sounds, and Music Jingles packs.
+License: CC0 1.0. Source licence texts are included beside the audio files.
+Sources:
+https://kenney.nl/assets/sci-fi-sounds
+https://kenney.nl/assets/impact-sounds
+https://kenney.nl/assets/interface-sounds
+https://kenney.nl/assets/music-jingles
+
+SFX_WindUp, SFX_Death, SFX_UIClick and SFX_Lose are original synthesized effects
+made for Moss & Moon. No third-party recordings were used for these four clips.
+
+SFX_BossPhaseTwo and SFX_BossDefeat are original synthesized cues for the boss.

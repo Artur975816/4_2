@@ -1,0 +1,16 @@
+AI assistance log — Moss & Moon
+
+AI was used to inspect and refactor the Unity project, remove runtime-generated level/player/UI fallbacks, repair mobile input authoring, and implement the Assignment 12 audio architecture.
+
+Main changes:
+- RuntimeLevelBootstrap reduced to persistent services and Input System EventSystem setup.
+- MobileUIKickoffBuilder updated to save SafeArea HUD and large touch controls into Level1-3.
+- AudioManager updated with Music/SFX separation, two-source crossfade, saved volume, dB mixer support, pause snapshot fallback and pitch variation.
+- Added menu music, UI click, enemy wind-up and lose audio events; updated source/licence credits.
+- GameManager no longer silently adds missing gameplay components or generates level data at runtime.
+
+Follow-up: fixed Level2 ground layer, fall life loss, multitouch input and stale player sprite references. Added four original audio clips for enemy warning, UI click, death and defeat.
+
+Assignment 13: Codex added the particle pool, Shader Graph hit flash, URP post-processing, camera shake, hit stop, FPS display, FX toggle and Android build commands. The phone screenshots and personally narrated recording require a real device session.
+
+The project owner remains responsible for reviewing the code, running the final device test and explaining the implementation during assessment.
