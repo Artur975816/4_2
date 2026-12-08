@@ -38,14 +38,13 @@ public class UIManager : MonoBehaviour
 
     public void RefreshHUD()
     {
-        if (coinsText != null)
-            coinsText.text = GameManager.Instance != null
-                ? "\u041C\u043E\u043D\u0435\u0442\u044B \u0443\u0440\u043E\u0432\u043D\u044F: " + GameManager.Instance.LevelCoinsCollected + "/" + GameManager.Instance.LevelCoinsRequired
-                : "\u041C\u043E\u043D\u0435\u0442\u044B \u0443\u0440\u043E\u0432\u043D\u044F: 0/0";
-        if (livesText != null)
-            livesText.text = "\u0416\u0438\u0437\u043D\u0438: " + (GameManager.Instance != null ? GameManager.Instance.Lives : 3);
-        if (coinsLegacyText != null) coinsLegacyText.text = "\u041C\u043E\u043D\u0435\u0442\u044B \u0443\u0440\u043E\u0432\u043D\u044F: " + (GameManager.Instance != null ? GameManager.Instance.LevelCoinsCollected : 0) + "/" + (GameManager.Instance != null ? GameManager.Instance.LevelCoinsRequired : 0);
-        if (livesLegacyText != null) livesLegacyText.text = "\u0416\u0438\u0437\u043D\u0438: " + (GameManager.Instance != null ? GameManager.Instance.Lives : 3);
+        var game = GameManager.Instance;
+        string coins = ReleaseLanguage.Get("Coins") + $": {game?.LevelCoinsCollected ?? 0}/{game?.LevelCoinsRequired ?? 0}";
+        string lives = ReleaseLanguage.Get("Lives") + $": {game?.Lives ?? 3}";
+        if (coinsText != null) coinsText.text = coins;
+        if (livesText != null) livesText.text = lives;
+        if (coinsLegacyText != null) coinsLegacyText.text = coins;
+        if (livesLegacyText != null) livesLegacyText.text = lives;
     }
 
     public void ShowMessage(string message)
@@ -70,15 +69,7 @@ public class UIManager : MonoBehaviour
 
     public void ShowWin()
     {
-        if (winPanel == null) return;
-        winPanel.SetActive(true);
-        var texts = winPanel.GetComponentsInChildren<UnityEngine.UI.Text>(true);
-        if (texts.Length > 0) texts[0].text = "\u0422\u042B \u041F\u041E\u0411\u0415\u0414\u0418\u041B!";
-        if (texts.Length > 1) texts[1].text = "\u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C\u0441\u044F \u043A \u0432\u044B\u0431\u043E\u0440\u0443 \u0443\u0440\u043E\u0432\u043D\u044F...";
-        if (texts.Length > 2) texts[2].text = "\u0412\u042B\u0411\u0420\u0410\u0422\u042C \u0423\u0420\u041E\u0412\u0415\u041D\u042C";
-        var tmpTexts = winPanel.GetComponentsInChildren<TMP_Text>(true);
-        if (tmpTexts.Length > 0) tmpTexts[0].text = "\u0422\u042B \u041F\u041E\u0411\u0415\u0414\u0418\u041B!";
-        if (tmpTexts.Length > 1) tmpTexts[1].text = "\u0412\u043E\u0437\u0432\u0440\u0430\u0449\u0430\u0435\u043C\u0441\u044F \u043A \u0432\u044B\u0431\u043E\u0440\u0443 \u0443\u0440\u043E\u0432\u043D\u044F...";
+        if (winPanel != null) winPanel.SetActive(true);
     }
 
     public void ShowGameOver()

@@ -13,6 +13,6 @@ public sealed class PlayerHealthBar : MonoBehaviour
         if (health == null) return;
         var ratio = health.CurrentHP / (float)Mathf.Max(1, health.maxHP);
         if (fill != null) fill.localScale = new Vector3(Mathf.Clamp01(ratio), 1f, 1f);
-        if (label != null) label.text = $"HP {health.CurrentHP} / {health.maxHP}";
+        if (label != null) label.text = $"{ReleaseLanguage.Get("HP")} {health.CurrentHP} / {health.maxHP}";
     }
 }

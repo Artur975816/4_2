@@ -14,7 +14,40 @@ public static class JuicePassBuild
     public static void BuildProfilerApk() =>
         Build(BuildOptions.Development | BuildOptions.ConnectWithProfiler, "MossAndMoon-JuicePass-Profiler.apk");
 
-    static void Build(BuildOptions flags, string fileName)
+    [MenuItem("Tools/Moon Garden/Build Release Sprint packages")]
+    public static void BuildReleaseSprint()
+    {
+        string key = System.Environment.GetEnvironmentVariable("MOON_RELEASE_KEYSTORE");
+        string password = System.Environment.GetEnvironmentVariable("MOON_RELEASE_PASSWORD");
+        if (!File.Exists(key) || string.IsNullOrEmpty(password))
+            throw new BuildFailedException("Set MOON_RELEASE_KEYSTORE and MOON_RELEASE_PASSWORD in the editor process.");
+        bool custom = PlayerSettings.Android.useCustomKeystore;
+        string previousKey = PlayerSettings.Android.keystoreName;
+        string previousAlias = PlayerSettings.Android.keyaliasName;
+        string previousPassword = PlayerSettings.Android.keystorePass;
+        string previousKeyPassword = PlayerSettings.Android.keyaliasPass;
+        try
+        {
+            PlayerSettings.Android.useCustomKeystore = true;
+            PlayerSettings.Android.keystoreName = key;
+            PlayerSettings.Android.keyaliasName = "moss-moon-release";
+            PlayerSettings.Android.keystorePass = password;
+            PlayerSettings.Android.keyaliasPass = password;
+            Build(BuildOptions.None, "MossAndMoon-ReleaseSprint.aab", true);
+            Build(BuildOptions.None, "MossAndMoon-ReleaseSprint.apk");
+            Build(BuildOptions.Development | BuildOptions.ConnectWithProfiler, "MossAndMoon-ReleaseSprint-Profiler.apk");
+        }
+        finally
+        {
+            PlayerSettings.Android.useCustomKeystore = custom;
+            PlayerSettings.Android.keystoreName = previousKey;
+            PlayerSettings.Android.keyaliasName = previousAlias;
+            PlayerSettings.Android.keystorePass = previousPassword;
+            PlayerSettings.Android.keyaliasPass = previousKeyPassword;
+        }
+    }
+
+    static void Build(BuildOptions flags, string fileName, bool appBundle = false)
     {
         var shader = AssetDatabase.LoadAssetAtPath<Shader>("Assets/Resources/JuiceHitFlash.shadergraph");
         if (shader == null || ShaderUtil.ShaderHasError(shader))
@@ -25,7 +58,7 @@ public static class JuicePassBuild
         bool oldExport = EditorUserBuildSettings.exportAsGoogleAndroidProject;
         try
         {
-            EditorUserBuildSettings.buildAppBundle = false;
+            EditorUserBuildSettings.buildAppBundle = appBundle;
             EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {

@@ -44,7 +44,12 @@ public sealed class RuntimeLevelBootstrap : MonoBehaviour
             if (!button.TryGetComponent<UiClickSound>(out _))
                 button.gameObject.AddComponent<UiClickSound>();
 
-        if (scene.name != "Level1" && scene.name != "Level2" && scene.name != "Level3") return;
+        if (scene.name != "Level1" && scene.name != "Level2" && scene.name != "Level3")
+        {
+            ReleaseLanguage.Apply(scene);
+            ReleaseMenu.Attach(scene);
+            return;
+        }
 
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player == null)
@@ -53,6 +58,20 @@ public sealed class RuntimeLevelBootstrap : MonoBehaviour
         RuntimeMobileHud.Ensure();
         var hud = GameObject.Find("GameHUD");
         JuicePass.Attach(Camera.main, hud != null ? hud.transform.Find("SafeArea") ?? hud.transform : null);
+        ReleaseLanguage.Apply(scene);
+        ReleaseMenu.Attach(scene);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        if (hud != null)
+        {
+            var anchor = hud.transform.Find("SafeArea") ?? hud.transform;
+            var poolButton = ReleaseMenu.Make(anchor, "POOL ON", new Vector2(0, -45), new Vector2(180, 60),
+                ReleaseMenu.TogglePool);
+            var rect = (RectTransform)poolButton.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
+            poolButton.onClick.AddListener(() => poolButton.GetComponentInChildren<Text>().text =
+                Shooter1.PoolEnabled ? "POOL ON" : "POOL OFF");
+        }
+#endif
     }
 
     static void EnsureInputSystemEventSystem()

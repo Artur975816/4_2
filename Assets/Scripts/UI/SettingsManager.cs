@@ -28,7 +28,7 @@ public class SettingsManager : MonoBehaviour
         if (languageDropdown != null)
         {
             languageDropdown.SetValueWithoutNotify(SaveSystem.LanguageIndex);
-            languageDropdown.onValueChanged.AddListener(SaveSystem.SetLanguageIndex);
+            languageDropdown.onValueChanged.AddListener(ReleaseLanguage.Select);
         }
         if (qualityDropdown != null)
         {
@@ -42,7 +42,7 @@ public class SettingsManager : MonoBehaviour
         if (musicSlider != null) musicSlider.onValueChanged.RemoveListener(SetMusic);
         if (sfxSlider != null) sfxSlider.onValueChanged.RemoveListener(SetSfx);
         if (qualityDropdown != null) qualityDropdown.onValueChanged.RemoveListener(SaveSystem.SetQualityLevel);
-        if (languageDropdown != null) languageDropdown.onValueChanged.RemoveListener(SaveSystem.SetLanguageIndex);
+        if (languageDropdown != null) languageDropdown.onValueChanged.RemoveListener(ReleaseLanguage.Select);
     }
 
     private void SetMusic(float value)

@@ -15,6 +15,7 @@ public class GameManager : MonoBehaviour
     public int JumpsUsed { get; private set; }
     public bool IsPaused { get; private set; }
     public bool IsFinished { get; private set; }
+    public bool IsGameOver { get; private set; }
     Vector3 checkpointPosition;
     bool hasCheckpoint;
     string checkpointScene;
@@ -50,6 +51,7 @@ public class GameManager : MonoBehaviour
         if (ActiveLevelData != null && ActiveLevelData.requiredCoins > 0) LevelCoinsRequired = ActiveLevelData.requiredCoins;
         IsPaused = false;
         IsFinished = false;
+        IsGameOver = false;
         Time.timeScale = 1f;
         if (previousScene == "MainMenu" || previousScene == "LevelSelect") Lives = 3;
         var player = GameObject.FindGameObjectWithTag("Player");
@@ -159,13 +161,16 @@ public class GameManager : MonoBehaviour
         if (UIManager.Instance != null) UIManager.Instance.ShowWin();
         yield return new WaitForSecondsRealtime(1.85f);
         victoryReturn = null;
-        LoadScene(destinationScene);
+        if (TryGetLevelNumber(destinationScene, out _) && ReleaseAds.Instance != null)
+            ReleaseAds.Instance.BetweenLevels(() => LoadScene(destinationScene));
+        else LoadScene(destinationScene);
     }
 
     public void GameOver()
     {
         if (IsFinished) return;
         IsFinished = true;
+        IsGameOver = true;
         Assignment6.A6Audio.PlayLose();
         SaveSystem.SetBestScore(Coins);
         SaveSystem.Save();
@@ -174,6 +179,27 @@ public class GameManager : MonoBehaviour
         if (animator != null) animator.SetTrigger("Dead");
         ApplyGameplayTime();
         if (UIManager.Instance != null) UIManager.Instance.ShowGameOver();
+    }
+
+    public bool ReviveFromReward()
+    {
+        if (!IsGameOver) return false;
+        IsGameOver = IsFinished = false;
+        Lives = 1;
+        var player = GameObject.FindGameObjectWithTag("Player");
+        if (player != null && player.TryGetComponent<Animator>(out var animator))
+        {
+            animator.Rebind();
+            animator.Update(0f);
+        }
+        RespawnAtCheckpoint();
+        if (UIManager.Instance != null)
+        {
+            if (UIManager.Instance.gameOverPanel != null) UIManager.Instance.gameOverPanel.SetActive(false);
+            UIManager.Instance.RefreshHUD();
+        }
+        ApplyGameplayTime();
+        return true;
     }
 
     public void TogglePause()

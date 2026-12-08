@@ -81,6 +81,10 @@ mono_crash.*
 # Builds
 *.apk
 *.aab
+*.keystore
+*.p12
+*.jks
+/Builds/
 *.unitypackage
 *.unitypackage.meta
 *.app

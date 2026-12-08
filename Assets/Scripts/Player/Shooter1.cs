@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
+using UnityEngine.Pool;
 
 public sealed class Shooter1 : MonoBehaviour
 {
@@ -10,6 +11,28 @@ public sealed class Shooter1 : MonoBehaviour
     public Transform muzzle;
     float nextFireTime;
     Sprite projectileSprite;
+    ObjectPool<Bullet> bullets;
+    static readonly Unity.Profiling.ProfilerMarker PooledShot = new("MossAndMoon.Shoot.Pooled");
+    static readonly Unity.Profiling.ProfilerMarker AllocatedShot = new("MossAndMoon.Shoot.New");
+    public static bool PoolEnabled { get; set; } = true;
+
+    void Awake()
+    {
+        bullets = new ObjectPool<Bullet>(CreateBullet, bullet => bullet.gameObject.SetActive(true),
+            bullet => bullet.gameObject.SetActive(false), bullet => { if (bullet != null) Destroy(bullet.gameObject); },
+            defaultCapacity: 16, maxSize: 32);
+        var warm = new Bullet[16];
+        for (int i = 0; i < warm.Length; i++) warm[i] = bullets.Get();
+        foreach (var bullet in warm) bullets.Release(bullet);
+    }
+
+    void OnDestroy()
+    {
+        bullets?.Clear();
+        if (projectileSprite == null) return;
+        Destroy(projectileSprite.texture);
+        Destroy(projectileSprite);
+    }
 
     void Update()
     {
@@ -35,8 +58,18 @@ public sealed class Shooter1 : MonoBehaviour
         var renderer = GetComponentInChildren<SpriteRenderer>();
         if (renderer != null && renderer.flipX) direction = Vector2.left;
         Vector3 origin = muzzle != null ? muzzle.position : transform.position + (Vector3)(direction * 0.55f);
+        using ((PoolEnabled ? PooledShot : AllocatedShot).Auto())
+        {
+            var bullet = PoolEnabled ? bullets.Get() : CreateBullet();
+            if (!PoolEnabled) bullet.gameObject.SetActive(true);
+            bullet.Initialize(origin, direction, projectileSpeed, damage, PoolEnabled ? bullets : null);
+        }
+    }
+
+    Bullet CreateBullet()
+    {
         var shot = new GameObject("Player projectile");
-        shot.transform.position = origin;
+        shot.SetActive(false);
         shot.transform.localScale = Vector3.one * 0.22f;
         var sr = shot.AddComponent<SpriteRenderer>();
         sr.sprite = GetProjectileSprite();
@@ -48,8 +81,7 @@ public sealed class Shooter1 : MonoBehaviour
         body.gravityScale = 0f;
         body.bodyType = RigidbodyType2D.Kinematic;
         body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        var bullet = shot.AddComponent<Bullet>();
-        bullet.Initialize(direction, projectileSpeed, damage);
+        return shot.AddComponent<Bullet>();
     }
 
     Sprite GetProjectileSprite()

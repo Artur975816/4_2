@@ -194,7 +194,7 @@ public sealed class JuicePass : MonoBehaviour
     void ToggleEffects()
     {
         effectsOn = !effectsOn;
-        if (switchLabel != null) switchLabel.text = effectsOn ? "FX ON" : "FX OFF";
+        if (switchLabel != null) ReleaseLanguage.Bind(switchLabel, effectsOn ? "FX ON" : "FX OFF");
         if (volume != null) volume.weight = effectsOn ? 1f : 0f;
         if (effectsOn) return;
         CancelImpact();
