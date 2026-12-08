@@ -96,7 +96,7 @@ public static class ReleaseEvidence
             }
             else
             {
-                GameObject.Find("POOL ON")?.SetActive(false);
+                GameObject.Find("Projectile pool")?.SetActive(false);
                 GameObject.Find("Juice proof controls")?.SetActive(false);
                 if (index >= 4) ReleaseLanguage.Preview(index - 4);
                 if (index == 3) FrameBoss();

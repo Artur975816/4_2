@@ -10,9 +10,9 @@ The game saves progress, coins, score, language and audio settings in a JSON fil
 
 ## Google test ads and privacy choices
 
-The app uses Google's sample AdMob IDs for banner, interstitial and rewarded test ads. It requests restricted, non-personalized ads and does not ask you to enter your age. Google Mobile Ads and User Messaging Platform may process information such as device identifiers, IP-derived general location, ad interactions and diagnostics to deliver and protect the ads. The game itself does not include Firebase Analytics or a developer analytics server.
+The app uses Google's sample AdMob IDs for banner, interstitial and rewarded test ads. It requests restricted, non-personalized ads and does not ask you to enter your age. Google Mobile Ads may process information such as device identifiers, IP-derived general location, ad interactions and diagnostics to deliver and protect the ads. The game itself does not include Firebase Analytics or a developer analytics server.
 
-Read [Google's Privacy Policy](https://policies.google.com/privacy) and [how Google uses information from apps that use its services](https://policies.google.com/technologies/partner-sites). Where Google makes privacy options available, you can open them from the game's Settings screen. Advertising does not need to load for the game to be playable.
+Read [Google's Privacy Policy](https://policies.google.com/privacy) and [how Google uses information from apps that use its services](https://policies.google.com/technologies/partner-sites). Advertising does not need to load for the game to be playable.
 
 ## Contact and deletion requests
 

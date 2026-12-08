@@ -6,13 +6,15 @@ using UnityEngine.InputSystem;
 public sealed class ReleaseMenu : MonoBehaviour
 {
     Button reward;
-    Button privacyOptions;
     bool usedReward;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    Text poolLabel;
+#endif
 
-    public static void Attach(Scene scene)
+    public static ReleaseMenu Attach(Scene scene)
     {
         var canvas = UnityEngine.Object.FindFirstObjectByType<Canvas>();
-        if (canvas == null) return;
+        if (canvas == null) return null;
         var menu = canvas.gameObject.AddComponent<ReleaseMenu>();
         if (scene.name == "Settings")
         {
@@ -24,10 +26,8 @@ public sealed class ReleaseMenu : MonoBehaviour
                 Make(row, names[i], new Vector2((i - 1) * 275f, -265), new Vector2(255, 80),
                     () => ReleaseLanguage.Select(choice));
             }
-            Make(row, "Privacy policy", new Vector2(-175, -360), new Vector2(330, 72),
+            Make(row, "Privacy policy", new Vector2(0, -360), new Vector2(330, 72),
                 () => Application.OpenURL(ReleaseAds.PrivacyUrl));
-            menu.privacyOptions = Make(row, "Ad privacy options", new Vector2(175, -360), new Vector2(330, 72),
-                () => ReleaseAds.Instance?.PrivacyOptions());
         }
         else if (UIManager.Instance != null && UIManager.Instance.gameOverPanel != null)
         {
@@ -41,6 +41,7 @@ public sealed class ReleaseMenu : MonoBehaviour
                         menu.usedReward = true;
                 }));
         }
+        return menu;
     }
 
     void Update()
@@ -50,21 +51,30 @@ public sealed class ReleaseMenu : MonoBehaviour
             bool visible = !usedReward && ReleaseAds.Instance != null && ReleaseAds.Instance.RewardReady;
             if (reward.gameObject.activeSelf != visible) reward.gameObject.SetActive(visible);
         }
-        if (privacyOptions != null)
-        {
-            bool visible = ReleaseAds.Instance != null && ReleaseAds.Instance.HasPrivacyOptions;
-            if (privacyOptions.gameObject.activeSelf != visible) privacyOptions.gameObject.SetActive(visible);
-        }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (Keyboard.current?.f7Key.wasPressedThisFrame == true) TogglePool();
+        if (poolLabel != null && Keyboard.current?.f7Key.wasPressedThisFrame == true) TogglePool();
 #endif
     }
 
-    public static void TogglePool()
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    public void AddPoolSwitch(Transform anchor)
+    {
+        var button = Make(anchor, PoolKey, new Vector2(0, -45), new Vector2(235, 60), TogglePool);
+        button.gameObject.name = "Projectile pool";
+        var rect = (RectTransform)button.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1f);
+        poolLabel = button.GetComponentInChildren<Text>();
+    }
+
+    static string PoolKey => Shooter1.PoolEnabled ? "POOL ON" : "POOL OFF";
+
+    void TogglePool()
     {
         Shooter1.PoolEnabled = !Shooter1.PoolEnabled;
+        ReleaseLanguage.Bind(poolLabel, PoolKey);
         Debug.Log(Shooter1.PoolEnabled ? "Projectile pool: ON" : "Projectile pool: OFF (baseline)");
     }
+#endif
 
     public static Button Make(Transform parent, string name, Vector2 position, Vector2 size, System.Action action)
     {

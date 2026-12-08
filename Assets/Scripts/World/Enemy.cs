@@ -12,6 +12,14 @@ public class Enemy : MonoBehaviour
 
     void Awake() => health = Mathf.Max(1, maxHealth);
 
+    void Start()
+    {
+        if (!contactDamage || GetComponent<PatrollerEnemy>() != null ||
+            GetComponent<ShooterEnemy>() != null || GetComponent<ChargerEnemy>() != null) return;
+        var label = EnemyStatusLabel.Prepare(transform, GetComponentInChildren<SpriteRenderer>());
+        ReleaseLanguage.Bind(label, "Contact damage");
+    }
+
     public void TakeDamage(int amount)
     {
         if (defeated || amount <= 0) return;

@@ -43,6 +43,7 @@ public class ChargerEnemy : MonoBehaviour
         }
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
+        stateLabel = EnemyStatusLabel.Prepare(transform, sprite, stateLabel);
         var col = GetComponent<Collider2D>();
         half = col != null ? (Vector2)col.bounds.extents : new Vector2(0.5f, 0.5f);
         var pc = player != null ? player.GetComponentInChildren<Collider2D>() : null;
@@ -124,21 +125,27 @@ public class ChargerEnemy : MonoBehaviour
     void SetState(State next)
     {
         state = next; timer = 0f;
-        lane.enabled = next == State.WindUp;
         if (sprite != null)
             sprite.color = next == State.Dash ? windUpColor : next == State.Stunned ? stunColor : baseColor;
 
-        if (next == State.WindUp)
+        if (next == State.WindUp && player != null)
         {
-            if (player == null) { state = State.Idle; lane.enabled = false; return; }
             Assignment6.A6Audio.PlayEnemyWarning();
             float dx = player.position.x - transform.position.x;
             dashDir = Mathf.Abs(dx) > 0.01f ? Mathf.Sign(dx) : facing;   // locked here
             facing = dashDir; ApplyFlip();
             DrawLane();
         }
+        else if (next == State.WindUp) state = State.Idle;
+        lane.enabled = state == State.WindUp;
         if (next == State.Dash) { traveled = 0f; hitDone = false; }
-        if (stateLabel != null) stateLabel.text = next.ToString();
+        ReleaseLanguage.Bind(stateLabel, state switch
+        {
+            State.WindUp => "Preparing dash",
+            State.Dash => "Dashing",
+            State.Stunned => "Stunned",
+            _ => "Waiting"
+        });
     }
 
     void OnDrawGizmosSelected()

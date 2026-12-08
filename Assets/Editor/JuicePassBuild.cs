@@ -35,6 +35,11 @@ public static class JuicePassBuild
             PlayerSettings.Android.keystorePass = password;
             PlayerSettings.Android.keyaliasPass = password;
             PlayerSettings.Android.reportGooglePlayAppDependencies = false;
+            if (System.Environment.GetCommandLineArgs().Contains("-releaseBundleOnly"))
+            {
+                Build(BuildOptions.None, $"MossAndMoon-ReleaseSprint-{PlayerSettings.bundleVersion}.aab", true);
+                return;
+            }
             Build(BuildOptions.None, "MossAndMoon-ReleaseSprint.aab", true);
             Build(BuildOptions.None, "MossAndMoon-ReleaseSprint.apk");
             Build(BuildOptions.Development | BuildOptions.ConnectWithProfiler, "MossAndMoon-ReleaseSprint-Profiler.apk");

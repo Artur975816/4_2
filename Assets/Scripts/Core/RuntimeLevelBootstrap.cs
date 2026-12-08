@@ -59,18 +59,12 @@ public sealed class RuntimeLevelBootstrap : MonoBehaviour
         var hud = GameObject.Find("GameHUD");
         JuicePass.Attach(Camera.main, hud != null ? hud.transform.Find("SafeArea") ?? hud.transform : null);
         ReleaseLanguage.Apply(scene);
-        ReleaseMenu.Attach(scene);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
+        var menu = ReleaseMenu.Attach(scene);
         if (hud != null)
-        {
-            var anchor = hud.transform.Find("SafeArea") ?? hud.transform;
-            var poolButton = ReleaseMenu.Make(anchor, "POOL ON", new Vector2(0, -45), new Vector2(180, 60),
-                ReleaseMenu.TogglePool);
-            var rect = (RectTransform)poolButton.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
-            poolButton.onClick.AddListener(() => poolButton.GetComponentInChildren<Text>().text =
-                Shooter1.PoolEnabled ? "POOL ON" : "POOL OFF");
-        }
+            menu?.AddPoolSwitch(hud.transform.Find("SafeArea") ?? hud.transform);
+#else
+        ReleaseMenu.Attach(scene);
 #endif
     }
 

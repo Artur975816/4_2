@@ -51,6 +51,7 @@ public class ShooterEnemy : MonoBehaviour
         }
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
+        stateLabel = EnemyStatusLabel.Prepare(transform, sprite, stateLabel);
         facing = startFacing; homeX = transform.position.x;
         laser = Sight2D.MakeLine(gameObject, 0.06f);
         laser.startColor = laser.endColor = new Color(aimColor.r, aimColor.g, aimColor.b, 0.8f);
@@ -138,15 +139,21 @@ public class ShooterEnemy : MonoBehaviour
     {
         state = next; timer = 0f;
         if (sprite != null) sprite.color = baseColor;
-        laser.enabled = next == State.Aim;
-        if (next == State.Aim)
+        if (next == State.Aim && player != null)
         {
-            if (player == null) { state = State.Idle; laser.enabled = false; return; }
             Assignment6.A6Audio.PlayEnemyWarning();
             aimDir = ((Vector2)player.position - Muzzle()).normalized;   // locked at the start of the aim
             UpdateLaser();
         }
-        if (stateLabel != null) stateLabel.text = next.ToString();
+        else if (next == State.Aim) state = State.Idle;
+        laser.enabled = state == State.Aim;
+        ReleaseLanguage.Bind(stateLabel, state switch
+        {
+            State.KeepDistance => "Keeping distance",
+            State.Aim => "Aiming",
+            State.Cooldown => "Reloading",
+            _ => "Waiting"
+        });
     }
 
     void OnDrawGizmosSelected()

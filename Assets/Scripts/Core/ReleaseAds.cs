@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using GoogleMobileAds.Api;
 using GoogleMobileAds.Common;
-using GoogleMobileAds.Ump.Api;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -16,11 +15,9 @@ public sealed class ReleaseAds : MonoBehaviour
     const float MinimumInterstitialInterval = 180f;
     public static ReleaseAds Instance { get; private set; }
     public bool RewardReady => !showing && rewarded != null && rewarded.CanShowAd();
-    public bool HasPrivacyOptions => ConsentInformation.PrivacyOptionsRequirementStatus == PrivacyOptionsRequirementStatus.Required;
     BannerView banner;
     RewardedAd rewarded;
     InterstitialAd interstitial;
-    bool initialized;
     bool sdkReady;
     bool showing;
     float lastInterstitial = float.NegativeInfinity;
@@ -28,7 +25,7 @@ public sealed class ReleaseAds : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
     {
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if UNITY_ANDROID || UNITY_EDITOR
         if (Instance == null) new GameObject("AdMob (test only)").AddComponent<ReleaseAds>();
 #endif
     }
@@ -38,34 +35,37 @@ public sealed class ReleaseAds : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += SceneChanged;
+        MobileAdsEventExecutor.Initialize();
         MobileAds.SetRequestConfiguration(new RequestConfiguration
         {
             AgeRestrictedTreatment = AgeRestrictedTreatment.Child,
             PublisherFirstPartyIdEnabled = false,
             MaxAdContentRating = MaxAdContentRating.G
         });
-        ConsentInformation.Update(new ConsentRequestParameters { TagForUnderAgeOfConsent = true },
-            _ => MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                ConsentForm.LoadAndShowConsentFormIfRequired(error => MobileAdsEventExecutor.ExecuteInUpdate(StartSdk))));
-    }
-
-    void StartSdk()
-    {
-        if (initialized || !ConsentInformation.CanRequestAds()) return;
-        initialized = true;
-        MobileAds.Initialize(_ => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        // Google demo units use the shared sample app ID. There is no publisher consent form to load.
+        MobileAds.Initialize(status => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
+            if (status == null)
+            {
+                Debug.LogWarning("AdMob test SDK initialization failed.");
+                return;
+            }
             sdkReady = true;
+            Debug.Log("AdMob test SDK initialized.");
             LoadReward();
             LoadInterstitial();
             UpdateBanner();
         }));
     }
 
-    public void PrivacyOptions()
+    void OnDestroy()
     {
-        if (HasPrivacyOptions)
-            ConsentForm.ShowPrivacyOptionsForm(_ => MobileAdsEventExecutor.ExecuteInUpdate(UpdateBanner));
+        if (Instance != this) return;
+        SceneManager.sceneLoaded -= SceneChanged;
+        banner?.Destroy();
+        rewarded?.Destroy();
+        interstitial?.Destroy();
+        Instance = null;
     }
 
     static AdRequest NewRequest()
@@ -75,40 +75,71 @@ public sealed class ReleaseAds : MonoBehaviour
         return request;
     }
 
-    void SceneChanged(Scene scene, LoadSceneMode mode) => UpdateBanner();
+    void SceneChanged(Scene scene, LoadSceneMode mode)
+    {
+#if UNITY_EDITOR
+        // The Android view survives a scene change, while the editor banner is a scene object.
+        banner?.Destroy();
+        banner = null;
+#endif
+        UpdateBanner();
+    }
 
     void UpdateBanner()
     {
         var name = SceneManager.GetActiveScene().name;
         bool menu = name is "MainMenu" or "LevelSelect" or "Settings";
-        if (!sdkReady || !menu || !ConsentInformation.CanRequestAds())
+        if (!sdkReady || !menu)
         {
             banner?.Destroy();
             banner = null;
             return;
         }
         if (banner != null) return;
-        banner = new BannerView(BannerId, AdSize.Banner, AdPosition.Bottom);
-        banner.LoadAd(NewRequest());
+        var view = new BannerView(BannerId, AdSize.Banner, AdPosition.Bottom);
+        banner = view;
+        view.OnBannerAdLoaded += () => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        {
+            if (banner == view) Debug.Log("AdMob test banner loaded.");
+        });
+        view.OnBannerAdLoadFailed += error => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        {
+            if (banner != view) return;
+            Debug.LogWarning($"AdMob test banner failed: {error.GetMessage()}");
+            banner = null;
+            view.Destroy();
+            StartCoroutine(Retry(UpdateBanner));
+        });
+        view.LoadAd(NewRequest());
     }
 
     void LoadReward()
     {
-        if (!ConsentInformation.CanRequestAds()) return;
         RewardedAd.Load(RewardedId, NewRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
-            if (error == null) rewarded = ad;
-            else StartCoroutine(Retry(LoadReward));
+            if (error == null && ad != null)
+            {
+                rewarded = ad;
+                Debug.Log("AdMob test rewarded ad loaded.");
+                return;
+            }
+            Debug.LogWarning($"AdMob test rewarded ad failed: {error?.GetMessage()}");
+            StartCoroutine(Retry(LoadReward));
         }));
     }
 
     void LoadInterstitial()
     {
-        if (!ConsentInformation.CanRequestAds()) return;
         InterstitialAd.Load(InterstitialId, NewRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
-            if (error == null) interstitial = ad;
-            else StartCoroutine(Retry(LoadInterstitial));
+            if (error == null && ad != null)
+            {
+                interstitial = ad;
+                Debug.Log("AdMob test interstitial loaded.");
+                return;
+            }
+            Debug.LogWarning($"AdMob test interstitial failed: {error?.GetMessage()}");
+            StartCoroutine(Retry(LoadInterstitial));
         }));
     }
 
@@ -120,7 +151,7 @@ public sealed class ReleaseAds : MonoBehaviour
 
     public void WatchForLife(Action onEarned)
     {
-        if (!RewardReady || !ConsentInformation.CanRequestAds()) return;
+        if (!RewardReady) return;
         showing = true;
         var ad = rewarded;
         rewarded = null;
@@ -147,7 +178,6 @@ public sealed class ReleaseAds : MonoBehaviour
     public void BetweenLevels(Action continueToNext)
     {
         if (showing || interstitial == null || !interstitial.CanShowAd() ||
-            !ConsentInformation.CanRequestAds() ||
             Time.realtimeSinceStartup - lastInterstitial < MinimumInterstitialInterval)
         {
             continueToNext();

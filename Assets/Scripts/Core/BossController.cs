@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using TMPro;
 
 [RequireComponent(typeof(Collider2D))]
 public sealed class BossController : MonoBehaviour
@@ -28,6 +29,8 @@ public sealed class BossController : MonoBehaviour
     bool phaseTwo;
     float phaseReadyAt;
     SpriteRenderer bossSprite;
+    TMP_Text attackLabel;
+    string attackLabelKey;
     AudioClip phaseChangeSound;
     AudioClip defeatSound;
     AudioClip windUpSound;
@@ -59,6 +62,8 @@ public sealed class BossController : MonoBehaviour
             if (player != null) target = player.transform;
         }
         UpdateBar();
+        attackLabel = EnemyStatusLabel.Prepare(transform, bossSprite);
+        ShowAttackState("Waiting");
         nextAttack = Time.time + 1f;
         nextJump = Time.time + 2.5f;
     }
@@ -90,19 +95,26 @@ public sealed class BossController : MonoBehaviour
             }
         }
         transform.position = p;
-        if (target == null) return;
-        if (!warnedForShot && Time.time >= nextAttack - shotWindUp)
+        if (target != null && !warnedForShot && Time.time >= nextAttack - shotWindUp)
         {
             warnedForShot = true;
             nextAttack = Mathf.Max(nextAttack, Time.time + shotWindUp);
             AudioManager.Instance?.PlaySfx(windUpSound);
         }
-        if (warnedForShot && Time.time >= nextAttack)
+        if (target != null && warnedForShot && Time.time >= nextAttack)
         {
             warnedForShot = false;
             nextAttack = Time.time + attackInterval * (phaseTwo ? phaseTwoAttackMultiplier : 1f);
             FireAtPlayer();
         }
+        ShowAttackState(jumping ? "Shockwave incoming" : warnedForShot ? "Aiming" : "Waiting");
+    }
+
+    void ShowAttackState(string key)
+    {
+        if (attackLabel == null || attackLabelKey == key) return;
+        attackLabelKey = key;
+        ReleaseLanguage.Bind(attackLabel, key);
     }
 
     public void SetMaxHealth(int value)
@@ -144,6 +156,7 @@ public sealed class BossController : MonoBehaviour
         ClearAttacks();
         if (bossSprite != null) bossSprite.color = phaseTwoColor;
         UpdateBar();
+        ShowAttackState("Second phase");
         AudioManager.Instance?.PlaySfx(phaseChangeSound, 1f, 1f);
     }
 

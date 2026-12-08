@@ -43,6 +43,7 @@ public class PatrollerEnemy : MonoBehaviour
         }
         if (sprite == null) sprite = GetComponentInChildren<SpriteRenderer>();
         if (sprite != null) baseColor = sprite.color;
+        stateLabel = EnemyStatusLabel.Prepare(transform, sprite, stateLabel);
         minX = maxX = transform.position.x;
         if (points != null)
             foreach (var p in points)
@@ -109,7 +110,13 @@ public class PatrollerEnemy : MonoBehaviour
         state = next; timer = 0f;
         if (next == State.Attack) Assignment6.A6Audio.PlayEnemyWarning();
         if (sprite != null) sprite.color = next == State.Attack ? Color.red : baseColor;
-        if (stateLabel != null) stateLabel.text = next.ToString();
+        ReleaseLanguage.Bind(stateLabel, next switch
+        {
+            State.Patrol => "Patrolling",
+            State.Chase => "Chasing",
+            State.Attack => "Preparing attack",
+            _ => "Recovering"
+        });
     }
 
     void OnDrawGizmosSelected()

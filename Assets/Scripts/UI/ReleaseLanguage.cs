@@ -44,10 +44,25 @@ public static class ReleaseLanguage
         ["FIRE"] = new[] {"ОГОНЬ", "АТУ"},
         ["FX ON"] = new[] {"ЭФФ. ВКЛ", "ӘСЕР ҚОСУЛЫ"},
         ["FX OFF"] = new[] {"ЭФФ. ВЫКЛ", "ӘСЕР ӨШІРУЛІ"},
+        ["POOL ON"] = new[] {"ПУЛ ВКЛ.", "ПУЛ ҚОСУЛЫ"},
+        ["POOL OFF"] = new[] {"ПУЛ ВЫКЛ.", "ПУЛ ӨШІРУЛІ"},
+        ["Patrolling"] = new[] {"Патрулирует", "Күзетіп жүр"},
+        ["Chasing"] = new[] {"Преследует", "Қуып келеді"},
+        ["Preparing attack"] = new[] {"Готовит удар", "Соққыға дайын"},
+        ["Recovering"] = new[] {"Восстанавливается", "Күш жинап жатыр"},
+        ["Waiting"] = new[] {"Ожидает", "Күтіп тұр"},
+        ["Keeping distance"] = new[] {"Держит дистанцию", "Аралық сақтайды"},
+        ["Aiming"] = new[] {"Целится", "Көздеп тұр"},
+        ["Reloading"] = new[] {"Перезаряжается", "Қайта оқтауда"},
+        ["Preparing dash"] = new[] {"Готовит рывок", "Екпін алуда"},
+        ["Dashing"] = new[] {"Рывок", "Ұмтылды"},
+        ["Stunned"] = new[] {"Оглушён", "Есеңгіреп қалды"},
+        ["Contact damage"] = new[] {"Урон при касании", "Жанасу зақымдайды"},
+        ["Shockwave incoming"] = new[] {"Готовит волну", "Толқын дайындауда"},
+        ["Second phase"] = new[] {"Вторая фаза", "Екінші кезең"},
         ["Collect all coins to open the portal!"] = new[] {"Собери все монеты, чтобы открыть портал!", "Порталды ашу үшін барлық тиынды жина!"},
         ["+1 LIFE (TEST AD)"] = new[] {"+1 ЖИЗНЬ (РЕКЛАМА)", "+1 ӨМІР (ЖАРНАМА)"},
         ["Privacy policy"] = new[] {"Конфиденциальность", "Құпиялық саясаты"},
-        ["Ad privacy options"] = new[] {"Настройки рекламы", "Жарнама баптаулары"},
         ["RESET PROGRESS"] = new[] {"СБРОСИТЬ ПРОГРЕСС", "ІЛГЕРІЛЕУДІ ӨШІРУ"},
         ["RESET ALL PROGRESS?"] = new[] {"СБРОСИТЬ ВЕСЬ ПРОГРЕСС?", "БАРЛЫҚ ІЛГЕРІЛЕУДІ ӨШІРУ КЕРЕК ПЕ?"},
         ["CONFIRM"] = new[] {"ПОДТВЕРДИТЬ", "РАСТАУ"},
@@ -81,7 +96,8 @@ public static class ReleaseLanguage
                 if (text.GetComponent<ReleaseLocalizedLabel>() == null) Bind(text, text.text);
             foreach (var text in root.GetComponentsInChildren<TMP_Text>(true))
             {
-                if (text is TextMeshProUGUI) Bind(text);
+                if (text is TextMeshProUGUI && text.GetComponent<ReleaseLocalizedLabel>() == null)
+                    Bind(text, text.text);
             }
         }
     }
@@ -95,7 +111,7 @@ public static class ReleaseLanguage
         label.Set(text, key);
     }
 
-    static void Bind(TMP_Text text)
+    public static void Bind(TMP_Text text, string key)
     {
         if (!text.TryGetComponent<ReleaseLocalizedLabel>(out var label))
             label = text.gameObject.AddComponent<ReleaseLocalizedLabel>();
@@ -106,7 +122,7 @@ public static class ReleaseLanguage
             tmpFont.TryAddCharacters("ӘәҒғҚқҢңӨөҰұҮүҺһІі");
         }
         if (tmpFont != null) text.font = tmpFont;
-        label.Set(text, text.text);
+        label.Set(text, key);
     }
 
     public static void Select(int index)
