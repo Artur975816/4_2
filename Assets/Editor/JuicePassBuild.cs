@@ -47,6 +47,7 @@ public static class JuicePassBuild
             PlayerSettings.Android.keystorePass = previousPassword;
             PlayerSettings.Android.keyaliasPass = previousKeyPassword;
             PlayerSettings.Android.reportGooglePlayAppDependencies = reportDependencies;
+            AssetDatabase.SaveAssets();
         }
     }
 
