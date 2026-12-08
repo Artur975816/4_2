@@ -57,8 +57,21 @@ public static class ReleaseLanguage
     public static string Get(string key)
     {
         int index = SaveSystem.LanguageIndex;
+#if UNITY_EDITOR
+        index = previewLanguage ?? index;
+#endif
         return index is 1 or 2 && Strings.TryGetValue(key, out var translation) ? translation[index - 1] : key;
     }
+
+#if UNITY_EDITOR
+    static int? previewLanguage;
+
+    public static void Preview(int? index)
+    {
+        previewLanguage = index;
+        Changed?.Invoke();
+    }
+#endif
 
     public static void Apply(Scene scene)
     {

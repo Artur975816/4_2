@@ -11,8 +11,8 @@ using UnityEngine.Profiling;
 public static class ReleaseEvidence
 {
     const string Capture = "MossAndMoon.CaptureRelease";
-    static readonly string[] Scenes = { "MainMenu", "Level1", "Level2", "Level3", "Settings" };
-    static readonly string[] ShotNames = { "01-menu", "02-forest", "03-ruins", "04-warden", "05-settings" };
+    static readonly string[] Scenes = { "MainMenu", "Level1", "Level2", "Level3", "Settings", "Settings", "Settings" };
+    static readonly string[] ShotNames = { "01-menu", "02-forest", "03-ruins", "04-warden", "05-settings-en", "06-settings-ru", "07-settings-kk" };
     static int step;
     static double next;
     static bool exitOnFinish;
@@ -96,6 +96,10 @@ public static class ReleaseEvidence
             }
             else
             {
+                GameObject.Find("POOL ON")?.SetActive(false);
+                GameObject.Find("Juice proof controls")?.SetActive(false);
+                if (index >= 4) ReleaseLanguage.Preview(index - 4);
+                if (index == 3) FrameBoss();
                 string path = Path.GetFullPath($"Builds/ReleaseEvidence/{ShotNames[index]}.png");
                 ScreenCapture.CaptureScreenshot(path, 2);
             }
@@ -106,6 +110,12 @@ public static class ReleaseEvidence
 
         if (step == Scenes.Length * 2)
         {
+            ReleaseLanguage.Preview(null);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-releaseEvidenceShotsOnly") >= 0)
+            {
+                Finish();
+                return;
+            }
             SceneManager.LoadScene("Level1");
             step++;
             next = EditorApplication.timeSinceStartup + 2;
@@ -132,6 +142,19 @@ public static class ReleaseEvidence
         if (Shooter1.PoolEnabled) { Finish(); return; }
         Shooter1.PoolEnabled = true;
         shots = 0;
+    }
+
+    static void FrameBoss()
+    {
+        var camera = Camera.main;
+        var player = GameObject.FindWithTag("Player");
+        var boss = UnityEngine.Object.FindFirstObjectByType<BossController>();
+        if (camera == null || player == null || boss == null) return;
+        if (camera.TryGetComponent<CameraFollow>(out var follow)) follow.enabled = false;
+        Vector3 center = (player.transform.position + boss.transform.position) * .5f;
+        camera.transform.position = new Vector3(center.x, center.y + 1, camera.transform.position.z);
+        float span = Mathf.Abs(player.transform.position.x - boss.transform.position.x);
+        camera.orthographicSize = Mathf.Max(camera.orthographicSize, (span * .5f + 3f) / camera.aspect);
     }
 
     static void Finish()
