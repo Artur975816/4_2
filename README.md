@@ -58,3 +58,13 @@ Use the **FX ON/OFF** button in the bottom center of a level (or press **F8** in
 1. Build from **Tools → Moon Garden → Build Juice Pass APK**. Use **Build Juice Pass Profiler APK** for the Development Build that can connect to the Unity Profiler.
 2. On your Android phone, enable FX and take a screenshot during play once the counter reads at least 30 FPS. In **Window → Analysis → Profiler**, select the connected device and capture a busy interval with several effects.
 3. Record the same Level 1 jump, landing and coin pickup twice with the same starting position. Restart between takes and switch from FX OFF to FX ON. Put the two moments side by side. In the 2–3 minute English MP4, show all five events, the graph and the script map, with your own voice.
+
+## Assignment 14–15 — Release Sprint
+
+- **Ads:** `ReleaseAds` initializes Google's Mobile Ads Unity SDK with sample ad units. It keeps a banner in menus, can show an interstitial when `GameManager` advances to the next level, and waits at least 180 seconds between interstitial attempts. The loss screen restores a life at the checkpoint after the SDK reward callback, once per run of the scene. Test with internet access on Android. The policy is available in Settings and [online](https://github.com/Artur975816/4_2/blob/36/release/PRIVACY.md).
+- **Languages:** choose English, Русский, or Қазақша in Settings. `ReleaseLanguage` applies the translations and `SaveSystem` stores the choice locally. The bundled Liberation Sans font is covered by the SIL Open Font License in `ReleaseSans-OFL.txt`.
+- **Pooling:** `Shooter1` checks out a prewarmed `Bullet`; each bullet returns on impact or after three seconds. The [editor capture](release/PROFILER.md) measured 320 B GC Alloc per newly created projectile and 0 B per reused projectile. In a Development Build, use **POOL ON/OFF** and compare the same markers in Unity Profiler on Android. F7 also toggles the pool in the editor.
+- **Android:** release version 1.1 (code 2), IL2CPP and ARM64. Supply your private keystore path in `MOON_RELEASE_KEYSTORE` and its password in `MOON_RELEASE_PASSWORD` in the editor process, then use **Tools → Moon Garden → Build Release Sprint packages**. The key needs the alias `moss-moon-release` and the same key and store password. Unity writes the AAB and two APKs to `Builds/`. This coursework build skips the optional Google Play dependency report.
+- **Store:** [listing copy](release/STORE_LISTING.md), [Play listing PDF](release/store/MossAndMoon-StoreListing.pdf), icon, feature graphic and gameplay screenshots are in `release/`.
+
+See [the recording plan](release/DEMO.md) for proof to capture on Android and an English script map.

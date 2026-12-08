@@ -26,6 +26,7 @@ public static class JuicePassBuild
         string previousAlias = PlayerSettings.Android.keyaliasName;
         string previousPassword = PlayerSettings.Android.keystorePass;
         string previousKeyPassword = PlayerSettings.Android.keyaliasPass;
+        bool reportDependencies = PlayerSettings.Android.reportGooglePlayAppDependencies;
         try
         {
             PlayerSettings.Android.useCustomKeystore = true;
@@ -33,6 +34,7 @@ public static class JuicePassBuild
             PlayerSettings.Android.keyaliasName = "moss-moon-release";
             PlayerSettings.Android.keystorePass = password;
             PlayerSettings.Android.keyaliasPass = password;
+            PlayerSettings.Android.reportGooglePlayAppDependencies = false;
             Build(BuildOptions.None, "MossAndMoon-ReleaseSprint.aab", true);
             Build(BuildOptions.None, "MossAndMoon-ReleaseSprint.apk");
             Build(BuildOptions.Development | BuildOptions.ConnectWithProfiler, "MossAndMoon-ReleaseSprint-Profiler.apk");
@@ -44,6 +46,7 @@ public static class JuicePassBuild
             PlayerSettings.Android.keyaliasName = previousAlias;
             PlayerSettings.Android.keystorePass = previousPassword;
             PlayerSettings.Android.keyaliasPass = previousKeyPassword;
+            PlayerSettings.Android.reportGooglePlayAppDependencies = reportDependencies;
         }
     }
 
