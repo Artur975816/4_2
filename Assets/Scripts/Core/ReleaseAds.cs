@@ -50,7 +50,6 @@ public sealed class ReleaseAds : MonoBehaviour
             MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
                 AgeRestrictedTreatment = AgeRestrictedTreatment.Child,
-                PublisherFirstPartyIdEnabled = false,
                 MaxAdContentRating = MaxAdContentRating.G
             });
             sdkStatus = "Waiting for Android callback";
@@ -84,9 +83,15 @@ public sealed class ReleaseAds : MonoBehaviour
     void StartAdRequests()
     {
         if (sdkReady) return;
-        sdkReady = true;
         try
         {
+            MobileAds.SetRequestConfiguration(new RequestConfiguration
+            {
+                AgeRestrictedTreatment = AgeRestrictedTreatment.Child,
+                PublisherFirstPartyIdEnabled = false,
+                MaxAdContentRating = MaxAdContentRating.G
+            });
+            sdkReady = true;
             LoadReward();
             LoadInterstitial();
             UpdateBanner();
