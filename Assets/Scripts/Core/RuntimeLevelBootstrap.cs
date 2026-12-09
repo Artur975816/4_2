@@ -41,7 +41,7 @@ public sealed class RuntimeLevelBootstrap : MonoBehaviour
         EnsureInputSystemEventSystem();
         foreach (var root in scene.GetRootGameObjects())
         foreach (var button in root.GetComponentsInChildren<Button>(true))
-            if (!button.TryGetComponent<UiClickSound>(out _))
+            if (!button.TryGetComponent<MobileControlButton>(out _) && !button.TryGetComponent<UiClickSound>(out _))
                 button.gameObject.AddComponent<UiClickSound>();
 
         if (scene.name != "Level1" && scene.name != "Level2" && scene.name != "Level3")

@@ -22,6 +22,7 @@ public sealed class UiClickSound : MonoBehaviour
 
     void Play()
     {
+        if (GetComponent<MobileControlButton>() != null) return;
         AudioManager.Instance?.PlaySfx(click, .98f, 1.03f);
     }
 }

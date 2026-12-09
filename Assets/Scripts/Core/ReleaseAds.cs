@@ -20,6 +20,14 @@ public sealed class ReleaseAds : MonoBehaviour
     InterstitialAd interstitial;
     bool sdkReady;
     bool showing;
+    string sdkStatus = "Starting";
+    string bannerStatus = "Waiting";
+    string rewardStatus = "Waiting";
+    string interstitialStatus = "Waiting";
+    public string Diagnostics => $"SDK: {sdkStatus}\nBanner: {bannerStatus}\nRewarded: {rewardStatus}\nInterstitial: {interstitialStatus}";
+
+    static string Describe(LoadAdError error) =>
+        error == null ? "No response" : $"{error.GetDomain()} ({error.GetCode()}) — {error.GetMessage()}";
     float lastInterstitial = float.NegativeInfinity;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -47,10 +55,12 @@ public sealed class ReleaseAds : MonoBehaviour
         {
             if (status == null)
             {
+                sdkStatus = "Initialization failed";
                 Debug.LogWarning("AdMob test SDK initialization failed.");
                 return;
             }
             sdkReady = true;
+            sdkStatus = "Ready";
             Debug.Log("AdMob test SDK initialized.");
             LoadReward();
             LoadInterstitial();
@@ -97,14 +107,19 @@ public sealed class ReleaseAds : MonoBehaviour
         }
         if (banner != null) return;
         var view = new BannerView(BannerId, AdSize.Banner, AdPosition.Bottom);
+        if (bannerStatus == "Waiting") bannerStatus = "Loading";
         banner = view;
         view.OnBannerAdLoaded += () => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
-            if (banner == view) Debug.Log("AdMob test banner loaded.");
+            if (banner != view) return;
+            bannerStatus = "Loaded";
+            view.Show();
+            Debug.Log("AdMob test banner loaded.");
         });
         view.OnBannerAdLoadFailed += error => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
             if (banner != view) return;
+            bannerStatus = Describe(error);
             Debug.LogWarning($"AdMob test banner failed: {error.GetMessage()}");
             banner = null;
             view.Destroy();
@@ -115,30 +130,36 @@ public sealed class ReleaseAds : MonoBehaviour
 
     void LoadReward()
     {
+        if (rewardStatus == "Waiting") rewardStatus = "Loading";
         RewardedAd.Load(RewardedId, NewRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
             if (error == null && ad != null)
             {
                 rewarded = ad;
+                rewardStatus = "Loaded";
                 Debug.Log("AdMob test rewarded ad loaded.");
                 return;
             }
-            Debug.LogWarning($"AdMob test rewarded ad failed: {error?.GetMessage()}");
+            rewardStatus = Describe(error);
+            Debug.LogWarning($"AdMob test rewarded ad failed: {rewardStatus}");
             StartCoroutine(Retry(LoadReward));
         }));
     }
 
     void LoadInterstitial()
     {
+        if (interstitialStatus == "Waiting") interstitialStatus = "Loading";
         InterstitialAd.Load(InterstitialId, NewRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
         {
             if (error == null && ad != null)
             {
                 interstitial = ad;
+                interstitialStatus = "Loaded";
                 Debug.Log("AdMob test interstitial loaded.");
                 return;
             }
-            Debug.LogWarning($"AdMob test interstitial failed: {error?.GetMessage()}");
+            interstitialStatus = Describe(error);
+            Debug.LogWarning($"AdMob test interstitial failed: {interstitialStatus}");
             StartCoroutine(Retry(LoadInterstitial));
         }));
     }

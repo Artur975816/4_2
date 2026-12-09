@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public sealed class ReleaseMenu : MonoBehaviour
 {
     Button reward;
+    Text adStatus;
     bool usedReward;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     Text poolLabel;
@@ -26,8 +27,20 @@ public sealed class ReleaseMenu : MonoBehaviour
                 Make(row, names[i], new Vector2((i - 1) * 275f, -265), new Vector2(255, 80),
                     () => ReleaseLanguage.Select(choice));
             }
-            Make(row, "Privacy policy", new Vector2(0, -360), new Vector2(330, 72),
+            Make(row, "Privacy policy", new Vector2(-175, -360), new Vector2(330, 72),
                 () => Application.OpenURL(ReleaseAds.PrivacyUrl));
+            Make(row, "Ad status", new Vector2(175, -360), new Vector2(330, 72),
+                () => menu.adStatus.gameObject.SetActive(!menu.adStatus.gameObject.activeSelf));
+            menu.adStatus = new GameObject("Ad status details", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            menu.adStatus.rectTransform.SetParent(row, false);
+            menu.adStatus.rectTransform.anchoredPosition = new Vector2(650, 30);
+            menu.adStatus.rectTransform.sizeDelta = new Vector2(520, 520);
+            menu.adStatus.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            menu.adStatus.fontSize = 23;
+            menu.adStatus.color = Color.white;
+            menu.adStatus.alignment = TextAnchor.MiddleLeft;
+            menu.adStatus.raycastTarget = false;
+            menu.adStatus.gameObject.SetActive(false);
         }
         else if (UIManager.Instance != null && UIManager.Instance.gameOverPanel != null)
         {
@@ -46,6 +59,8 @@ public sealed class ReleaseMenu : MonoBehaviour
 
     void Update()
     {
+        if (adStatus != null && adStatus.isActiveAndEnabled && ReleaseAds.Instance != null)
+            adStatus.text = ReleaseAds.Instance.Diagnostics;
         if (reward != null)
         {
             bool visible = !usedReward && ReleaseAds.Instance != null && ReleaseAds.Instance.RewardReady;
