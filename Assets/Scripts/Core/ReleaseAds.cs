@@ -1,7 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Concurrent;
 using GoogleMobileAds.Api;
-using GoogleMobileAds.Common;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -20,6 +20,7 @@ public sealed class ReleaseAds : MonoBehaviour
     InterstitialAd interstitial;
     bool sdkReady;
     bool showing;
+    readonly ConcurrentQueue<Action> pendingCallbacks = new();
     string sdkStatus = "Starting";
     string bannerStatus = "Waiting";
     string rewardStatus = "Waiting";
@@ -43,29 +44,58 @@ public sealed class ReleaseAds : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += SceneChanged;
-        MobileAdsEventExecutor.Initialize();
-        MobileAds.SetRequestConfiguration(new RequestConfiguration
+        try
         {
-            AgeRestrictedTreatment = AgeRestrictedTreatment.Child,
-            PublisherFirstPartyIdEnabled = false,
-            MaxAdContentRating = MaxAdContentRating.G
-        });
-        // Google demo units use the shared sample app ID. There is no publisher consent form to load.
-        MobileAds.Initialize(status => MobileAdsEventExecutor.ExecuteInUpdate(() =>
-        {
-            if (status == null)
+            sdkStatus = "Applying ad settings";
+            MobileAds.SetRequestConfiguration(new RequestConfiguration
             {
-                sdkStatus = "Initialization failed";
-                Debug.LogWarning("AdMob test SDK initialization failed.");
-                return;
-            }
-            sdkReady = true;
-            sdkStatus = "Ready";
-            Debug.Log("AdMob test SDK initialized.");
+                AgeRestrictedTreatment = AgeRestrictedTreatment.Child,
+                PublisherFirstPartyIdEnabled = false,
+                MaxAdContentRating = MaxAdContentRating.G
+            });
+            sdkStatus = "Waiting for Android callback";
+            MobileAds.Initialize(status => pendingCallbacks.Enqueue(() =>
+            {
+                sdkStatus = status == null ? "SDK returned no status" : "Ready";
+                StartAdRequests();
+            }));
+            StartCoroutine(CheckInitialization());
+        }
+        catch (Exception error)
+        {
+            sdkStatus = $"{sdkStatus}: {error.Message}";
+            Debug.LogException(error);
+        }
+    }
+
+    void Update()
+    {
+        while (pendingCallbacks.TryDequeue(out var callback)) callback();
+    }
+
+    IEnumerator CheckInitialization()
+    {
+        yield return new WaitForSecondsRealtime(35f);
+        if (sdkReady) yield break;
+        sdkStatus = "No SDK callback after 35 s. Checking ad requests.";
+        StartAdRequests();
+    }
+
+    void StartAdRequests()
+    {
+        if (sdkReady) return;
+        sdkReady = true;
+        try
+        {
             LoadReward();
             LoadInterstitial();
             UpdateBanner();
-        }));
+        }
+        catch (Exception error)
+        {
+            sdkStatus = $"Ad request error: {error.Message}";
+            Debug.LogException(error);
+        }
     }
 
     void OnDestroy()
@@ -109,14 +139,14 @@ public sealed class ReleaseAds : MonoBehaviour
         var view = new BannerView(BannerId, AdSize.Banner, AdPosition.Bottom);
         if (bannerStatus == "Waiting") bannerStatus = "Loading";
         banner = view;
-        view.OnBannerAdLoaded += () => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        view.OnBannerAdLoaded += () => pendingCallbacks.Enqueue(() =>
         {
             if (banner != view) return;
             bannerStatus = "Loaded";
             view.Show();
             Debug.Log("AdMob test banner loaded.");
         });
-        view.OnBannerAdLoadFailed += error => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        view.OnBannerAdLoadFailed += error => pendingCallbacks.Enqueue(() =>
         {
             if (banner != view) return;
             bannerStatus = Describe(error);
@@ -131,7 +161,7 @@ public sealed class ReleaseAds : MonoBehaviour
     void LoadReward()
     {
         if (rewardStatus == "Waiting") rewardStatus = "Loading";
-        RewardedAd.Load(RewardedId, NewRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        RewardedAd.Load(RewardedId, NewRequest(), (ad, error) => pendingCallbacks.Enqueue(() =>
         {
             if (error == null && ad != null)
             {
@@ -149,7 +179,7 @@ public sealed class ReleaseAds : MonoBehaviour
     void LoadInterstitial()
     {
         if (interstitialStatus == "Waiting") interstitialStatus = "Loading";
-        InterstitialAd.Load(InterstitialId, NewRequest(), (ad, error) => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        InterstitialAd.Load(InterstitialId, NewRequest(), (ad, error) => pendingCallbacks.Enqueue(() =>
         {
             if (error == null && ad != null)
             {
@@ -186,9 +216,9 @@ public sealed class ReleaseAds : MonoBehaviour
             ad.Destroy();
             LoadReward();
         }
-        ad.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(Finish);
-        ad.OnAdFullScreenContentFailed += _ => MobileAdsEventExecutor.ExecuteInUpdate(Finish);
-        ad.Show(_ => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+        ad.OnAdFullScreenContentClosed += () => pendingCallbacks.Enqueue(Finish);
+        ad.OnAdFullScreenContentFailed += _ => pendingCallbacks.Enqueue(Finish);
+        ad.Show(_ => pendingCallbacks.Enqueue(() =>
         {
             if (earned) return;
             earned = true;
@@ -218,8 +248,8 @@ public sealed class ReleaseAds : MonoBehaviour
             LoadInterstitial();
             continueToNext();
         }
-        ad.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(Finish);
-        ad.OnAdFullScreenContentFailed += _ => MobileAdsEventExecutor.ExecuteInUpdate(Finish);
+        ad.OnAdFullScreenContentClosed += () => pendingCallbacks.Enqueue(Finish);
+        ad.OnAdFullScreenContentFailed += _ => pendingCallbacks.Enqueue(Finish);
         ad.Show();
     }
 }
